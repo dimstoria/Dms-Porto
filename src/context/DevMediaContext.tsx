@@ -184,7 +184,6 @@ export function DevMediaProvider({children}: {children: ReactNode}) {
   );
   const [blobUrls, setBlobUrls] = useState<Record<string, {url: string; kind: MediaKind; fileName: string}>>({});
   const blobUrlsRef = useRef<Record<string, string>>({});
-  const hydratedServerConfigRef = useRef(false);
 
   // Hydrate stored binary media blobs from IndexedDB on mount
   useEffect(() => {
@@ -231,50 +230,13 @@ export function DevMediaProvider({children}: {children: ReactNode}) {
     };
   }, []);
 
-  // Hydrate shared media URL/YouTube config from server so edits persist across devices
-  useEffect(() => {
-    let active = true;
-    void fetch('/api/media-config')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: {ok?: boolean; config?: Partial<SerializedMediaOverrides>} | null) => {
-        if (!active || !data?.ok || !data.config) {
-          hydratedServerConfigRef.current = true;
-          return;
-        }
-        const remote = data.config;
-        setOverrides((prev) => ({
-          avatarFrame: remote.avatarFrame ?? prev.avatarFrame,
-          slots: {...(remote.slots ?? {}), ...prev.slots},
-          filmVideos: {...(remote.filmVideos ?? {}), ...prev.filmVideos},
-        }));
-        hydratedServerConfigRef.current = true;
-      })
-      .catch(() => {
-        hydratedServerConfigRef.current = true;
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  // Persist lightweight metadata to localStorage & sync public URL/YouTube config to server
+  // Media config is device-only: URL/YouTube overrides live in localStorage
+  // and uploaded media lives in IndexedDB (see devMediaStore). There is no
+  // server sync on static hosting, so edits do not carry across devices.
+  // Persist lightweight metadata to localStorage only.
   useEffect(() => {
     saveSerializedOverrides(overrides);
-    if (!hydratedServerConfigRef.current || accessRole !== 'developer' || !studioPin) {
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      void fetch('/api/media-config', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-studio-pin': studioPin,
-        },
-        body: JSON.stringify(overrides),
-      }).catch(() => undefined);
-    }, 320);
-    return () => window.clearTimeout(timer);
-  }, [overrides, accessRole, studioPin]);
+  }, [overrides]);
 
   // Keyboard shortcut Ctrl+Shift+D / Cmd+Shift+D to toggle Dev Mode (only available for authenticated Developer role)
   useEffect(() => {
