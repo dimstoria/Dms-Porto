@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dimstoria.studio/sitemap.xml
