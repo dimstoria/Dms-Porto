@@ -646,21 +646,11 @@ export function DevMediaDrawer() {
   const importInputRef = useRef<HTMLInputElement | null>(null);
 
   const fetchInquiries = async () => {
-    if (!studioPin) return;
-    setInquiriesLoading(true);
-    try {
-      const res = await fetch('/api/inquiries', {
-        headers: {'x-studio-pin': studioPin},
-      });
-      if (res.ok) {
-        const data = (await res.json()) as {inquiries?: ServerInquiry[]};
-        setInquiries(data.inquiries ?? []);
-      }
-    } catch {
-      // Silently ignore when offline
-    } finally {
-      setInquiriesLoading(false);
-    }
+    // There is no server inbox on static hosting: briefs arrive by email,
+    // so this list stays empty here. Kept as a no-op so the Refresh button
+    // and the inbox tab keep working without a server call.
+    setInquiries([]);
+    setInquiriesLoading(false);
   };
 
   useEffect(() => {
@@ -689,40 +679,18 @@ export function DevMediaDrawer() {
 
   const handleToggleInquiryStatus = async (item: ServerInquiry) => {
     if (!studioPin) return;
+    // Device-only: there is no server inbox on static hosting.
     const nextStatus = item.status === 'new' ? 'reviewed' : 'new';
-    try {
-      const res = await fetch(`/api/inquiries/${item.id}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-studio-pin': studioPin,
-        },
-        body: JSON.stringify({status: nextStatus}),
-      });
-      if (res.ok) {
-        setInquiries((prev) =>
-          prev.map((row) => (row.id === item.id ? {...row, status: nextStatus} : row)),
-        );
-      }
-    } catch {
-      toast.error('Gagal memperbarui status brief');
-    }
+    setInquiries((prev) =>
+      prev.map((row) => (row.id === item.id ? {...row, status: nextStatus} : row)),
+    );
   };
 
   const handleDeleteInquiry = async (id: string) => {
     if (!studioPin) return;
-    try {
-      const res = await fetch(`/api/inquiries/${id}`, {
-        method: 'DELETE',
-        headers: {'x-studio-pin': studioPin},
-      });
-      if (res.ok) {
-        setInquiries((prev) => prev.filter((row) => row.id !== id));
-        toast.success('Brief dihapus dari inbox');
-      }
-    } catch {
-      toast.error('Gagal menghapus brief');
-    }
+    // Device-only: there is no server inbox on static hosting.
+    setInquiries((prev) => prev.filter((row) => row.id !== id));
+    toast.success('Brief dihapus dari inbox');
   };
 
   const handleExportJson = () => {
@@ -864,7 +832,7 @@ export function DevMediaDrawer() {
                   Dev Mode Media Studio
                 </DialogTitle>
                 <DialogDescription className="text-sm font-sans text-[#3F3F46] max-w-2xl leading-relaxed">
-                  Pilih slot di bawah untuk mengganti media. Khusus kartu Color Log sudah langsung berisi pilihan Upload Log (Before) dan Upload Graded (After) dalam satu kartu.
+                  Pilih slot di bawah untuk mengganti media. Khusus kartu Color Log sudah langsung berisi pilihan Upload Log (Before) dan Upload Graded (After) dalam satu kartu. Edits are device-only: media changes are stored in this browser (localStorage / IndexedDB) and do not sync to other devices.
                 </DialogDescription>
               </DialogHeader>
 
@@ -908,7 +876,8 @@ export function DevMediaDrawer() {
                 <div className="space-y-3.5">
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-xs font-sans font-medium text-[#3F3F46]">
-                      Semua Project Brief dari pengunjung tersimpan otomatis di server.
+                      Brief dikirim via email ke dimstoria2@gmail.com. Tidak ada inbox
+                      server di deployment statis ini.
                     </p>
                     <button
                       type="button"
