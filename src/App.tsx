@@ -936,15 +936,20 @@ function PortfolioApp() {
       toast.success('Project brief sent & saved', {
         description: 'Your brief has been logged to Dimstoria Studio and copied to clipboard.',
       });
+      setFormName('');
+      setFormEmail('');
+      setFormNotes('');
     } else {
-      toast.success('Project brief prepared', {
-        description: 'Brief copied to clipboard. Open your email draft below to dispatch.',
+      // No form service is configured and there is no server on static
+      // hosting, so the brief has NOT been sent yet. Keep the form filled
+      // in and make email the primary way to send it; the form is cleared
+      // only after the email draft is opened (see the mailto links in the
+      // confirmation panel below).
+      toast.error('Brief not saved to the studio inbox', {
+        description:
+          'The brief could not be saved on the server. Please send it via email — your draft is ready below.',
       });
     }
-
-    setFormName('');
-    setFormEmail('');
-    setFormNotes('');
     return true;
   };
 
@@ -2035,6 +2040,11 @@ function PortfolioApp() {
                       <div className="flex flex-col gap-2">
                         <a
                           href={submittedBrief.mailtoHref}
+                          onClick={() => {
+                            setFormName('');
+                            setFormEmail('');
+                            setFormNotes('');
+                          }}
                           className="brutal-cta inline-flex items-center justify-center gap-2 min-h-[44px] rounded-xl px-5 text-xs font-mono font-bold"
                         >
                           <span>Open Draft in Email App</span>
@@ -2086,6 +2096,11 @@ function PortfolioApp() {
                           <div className="flex flex-wrap items-center gap-2.5">
                             <a
                               href={submittedBrief.mailtoHref}
+                              onClick={() => {
+                                setFormName('');
+                                setFormEmail('');
+                                setFormNotes('');
+                              }}
                               className="brutal-cta inline-flex items-center gap-2 h-11 rounded-xl px-6 text-xs sm:text-sm font-mono font-bold"
                             >
                               <span>Open Draft in Email App</span>
