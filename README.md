@@ -27,6 +27,7 @@ npm run dev
 - `npm run build` — production build (`vite build`)
 - `npm run preview` — preview the production build
 - `npm run lint` — typecheck (`tsc --noEmit`)
+- `npm test` — run the vitest unit tests (`vitest run`)
 
 ## Modes
 
