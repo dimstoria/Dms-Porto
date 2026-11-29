@@ -51,7 +51,11 @@ const DATA_DIR = path.resolve(__dirname, '.data');
 const INQUIRIES_FILE = path.join(DATA_DIR, 'inquiries.json');
 const MEDIA_CONFIG_FILE = path.join(DATA_DIR, 'media-config.json');
 const PORT = Number(process.env.PORT) || 3000;
-const STUDIO_PIN = (process.env.STUDIO_DEV_PIN || '1225').trim();
+const STUDIO_PIN = (process.env.STUDIO_DEV_PIN || '').trim();
+
+if (!STUDIO_PIN) {
+  throw new Error('STUDIO_DEV_PIN is required');
+}
 const STUDIO_EMAIL = 'dimstoria2@gmail.com';
 
 function ensureDataDir(): void {
@@ -158,6 +162,8 @@ async function startServer(): Promise<void> {
     res.json({ok: true, config: sanitized});
   });
 
+  // Local-dev only: static hosting has no Express server, so the client
+  // sends briefs by email instead of relying on this endpoint.
   app.post('/api/inquiries', (req: Request, res: Response) => {
     const body = (req.body || {}) as {
       name?: string;
