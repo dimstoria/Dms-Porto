@@ -45,6 +45,14 @@ const QUICK_PROMPTS = [
   'Bantu susun brief video pendek',
 ];
 
+// The chat needs a server API (/api/gemini/chat), which does not exist on
+// static hosting. To bring it back, move the Gemini handler into a Vercel
+// Function and set GEMINI_CHAT_AVAILABLE to true. Until then the chat is
+// disabled and fails honestly instead of pretending to send messages.
+const GEMINI_CHAT_AVAILABLE = false;
+const GEMINI_UNAVAILABLE_MESSAGE =
+  'Gemini chat is unavailable in this static deployment — it needs a server API (Vercel Function). Please send a project brief via email instead.';
+
 function createMessageId(): string {
   return `msg_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
 }
@@ -101,6 +109,23 @@ export function GeminiFloatingChat({
   const sendMessage = async (rawText: string) => {
     const trimmed = rawText.trim();
     if (!trimmed || isStreaming) return;
+
+    if (!GEMINI_CHAT_AVAILABLE) {
+      const userMsg: ChatMessage = {
+        id: createMessageId(),
+        role: 'user',
+        text: trimmed,
+      };
+      const unavailableMsg: ChatMessage = {
+        id: createMessageId(),
+        role: 'model',
+        text: GEMINI_UNAVAILABLE_MESSAGE,
+        isError: true,
+      };
+      setMessages((prev) => [...prev, userMsg, unavailableMsg]);
+      setInputValue('');
+      return;
+    }
 
     const historyForApi = messages
       .filter((m) => m.id !== 'welcome' && !m.isError && m.text.trim().length > 0)
@@ -326,6 +351,12 @@ export function GeminiFloatingChat({
               </div>
             </div>
 
+            {/* Static-deploy notice: Gemini needs a server API */}
+            <div className="border-b-[3px] border-[#09090B] bg-[#FEF9C3] px-4 py-2.5 text-[11px] font-sans font-medium text-[#09090B]">
+              Gemini chat is unavailable in this static deployment — it needs a
+              server API (Vercel Function). Send a project brief via email instead.
+            </div>
+
             {/* Chat Message Thread with Graph Grid Backdrop */}
             <div className="relative flex-1 min-h-0 overflow-y-auto bg-[#FFFDF5] bg-brutal-grid p-3.5 sm:p-4 space-y-3">
               {messages.map((msg) => {
@@ -428,7 +459,7 @@ export function GeminiFloatingChat({
                       <button
                         key={prompt}
                         type="button"
-                        disabled={isStreaming}
+                        disabled={isStreaming || !GEMINI_CHAT_AVAILABLE}
                         onClick={() => void sendMessage(prompt)}
                         className="brutal-button rounded-xl bg-white hover:bg-[#FFE600] px-3 py-1.5 text-[11px] font-sans font-medium text-[#09090B] text-left cursor-pointer"
                       >
@@ -453,15 +484,20 @@ export function GeminiFloatingChat({
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Tanya Gemini di sini..."
+                placeholder={
+                  GEMINI_CHAT_AVAILABLE
+                    ? 'Tanya Gemini di sini...'
+                    : 'Gemini chat is unavailable — send a brief via email instead'
+                }
                 aria-label="Tulis pesan untuk Gemini"
+                disabled={!GEMINI_CHAT_AVAILABLE}
                 className="brutal-input flex-1 min-h-[44px] max-h-24 resize-none rounded-xl px-3 py-2.5 text-base md:text-xs font-sans focus:outline-none"
               />
               <motion.button
                 type="submit"
                 whileTap={{scale: 0.94}}
                 transition={LIQUID_SPRING_SNAPPY}
-                disabled={isStreaming || !inputValue.trim()}
+                disabled={isStreaming || !inputValue.trim() || !GEMINI_CHAT_AVAILABLE}
                 aria-label="Kirim pesan"
                 className="brutal-cta inline-flex h-[44px] w-[44px] items-center justify-center rounded-xl shrink-0 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7C3AED]"
               >
