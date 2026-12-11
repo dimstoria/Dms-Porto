@@ -1,3 +1,4 @@
+import type {CSSProperties} from 'react';
 import {EyebrowPill} from './EyebrowPill.js';
 
 const STEPS = [
@@ -25,7 +26,7 @@ export function HowItWorks() {
   return (
     <section id="cara-kerja" className="scroll-mt-16 border-t border-white/[0.06] py-16 sm:py-24">
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
-        <div className="mx-auto max-w-2xl text-center">
+        <div className="mx-auto max-w-2xl text-center" data-rks-reveal>
           <EyebrowPill label="Cara Kerja" className="mb-5" />
           <h2 className="font-display text-3xl font-medium tracking-[-0.015em] text-white sm:text-5xl sm:leading-[1.12]">
             Tiga langkah cepat.
@@ -38,8 +39,13 @@ export function HowItWorks() {
         </div>
 
         <ol className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3">
-          {STEPS.map((step) => (
-            <li key={step.number} className="feature-card p-6">
+          {STEPS.map((step, index) => (
+            <li
+              key={step.number}
+              data-rks-reveal
+              style={{'--reveal-delay': `${index * 70}ms`} as CSSProperties}
+              className="feature-card rks-hover-card p-6"
+            >
               <span className="inline-flex rounded-full border border-sky-400/30 bg-sky-400/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-sky-200">
                 {step.number}
               </span>

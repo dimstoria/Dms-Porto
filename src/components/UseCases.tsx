@@ -1,5 +1,5 @@
 import {Check, ExternalLink, FileText, QrCode, Store} from 'lucide-react';
-import {useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {EyebrowPill} from './EyebrowPill.js';
 
 interface UseCasesProps {
@@ -145,16 +145,52 @@ function ScenarioMockup({id, example}: {id: ScenarioId; example: string}) {
 
 export function UseCases({onSelectAlias}: UseCasesProps) {
   const [activeFilter, setActiveFilter] = useState<FilterKey>('all');
+  const [indicator, setIndicator] = useState<{x: number; y: number; width: number; height: number} | null>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const buttonRefs = useRef<Partial<Record<FilterKey, HTMLButtonElement | null>>>({});
 
   const visibleCases =
     activeFilter === 'all'
       ? USE_CASES
       : USE_CASES.filter((item) => item.group === activeFilter);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    function update() {
+      const button = buttonRefs.current[activeFilter];
+      if (!button || cancelled) return;
+      setIndicator({
+        x: button.offsetLeft,
+        y: button.offsetTop,
+        width: button.offsetWidth,
+        height: button.offsetHeight,
+      });
+    }
+
+    update();
+    window.addEventListener('resize', update);
+
+    const track = trackRef.current;
+    let resizeObserver: ResizeObserver | null = null;
+    if (track && typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(update);
+      resizeObserver.observe(track);
+    }
+
+    void document.fonts?.ready.then(update);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('resize', update);
+      resizeObserver?.disconnect();
+    };
+  }, [activeFilter]);
+
   return (
     <section id="contoh-pakai" className="scroll-mt-16 border-t border-white/[0.06] py-16 sm:py-24">
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
-        <div className="mx-auto max-w-2xl text-center">
+        <div className="mx-auto max-w-2xl text-center" data-rks-reveal>
           <EyebrowPill label="Contoh Pemakaian" className="mb-5" />
           <h2 className="font-display text-3xl font-medium tracking-[-0.015em] text-white sm:text-5xl sm:leading-[1.12]">
             Satu link pendek.
@@ -169,34 +205,56 @@ export function UseCases({onSelectAlias}: UseCasesProps) {
             id="filterBar"
             role="group"
             aria-label="Filter contoh pemakaian"
-            className="mt-8 flex flex-wrap items-center justify-center gap-2"
+            className="mt-8 flex justify-center"
           >
-            {FILTER_OPTIONS.map((option) => {
-              const isActive = activeFilter === option.key;
-              return (
-                <button
-                  key={option.key}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => setActiveFilter(option.key)}
-                  className={
-                    isActive
-                      ? 'cursor-pointer rounded-full border border-sky-400/40 bg-sky-400/15 px-3.5 py-1.5 text-[11px] font-medium text-sky-200 transition'
-                      : 'cursor-pointer rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-[11px] text-slate-400 transition hover:border-white/20 hover:text-white'
-                  }
-                >
-                  {option.label}
-                </button>
-              );
-            })}
+            <div
+              ref={trackRef}
+              className="rks-filter-track max-w-full flex-wrap justify-center gap-2 rounded-full border border-white/[0.06] bg-white/[0.02] p-1"
+            >
+              <span
+                aria-hidden="true"
+                className="rks-filter-indicator"
+                style={
+                  indicator
+                    ? {
+                        transform: `translate(${indicator.x}px, ${indicator.y}px)`,
+                        width: `${indicator.width}px`,
+                        height: `${indicator.height}px`,
+                      }
+                    : {opacity: 0}
+                }
+              />
+              {FILTER_OPTIONS.map((option) => {
+                const isActive = activeFilter === option.key;
+                return (
+                  <button
+                    key={option.key}
+                    ref={(node) => {
+                      buttonRefs.current[option.key] = node;
+                    }}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => setActiveFilter(option.key)}
+                    className={
+                      isActive
+                        ? 'cursor-pointer rounded-full px-3.5 py-1.5 text-[11px] font-medium text-sky-200 transition-colors'
+                        : 'cursor-pointer rounded-full px-3.5 py-1.5 text-[11px] text-slate-400 transition-colors hover:text-white'
+                    }
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        <div id="cardsContainer" className="mt-12 space-y-5">
-          {visibleCases.map((item) => (
+        <div id="cardsContainer" key={activeFilter} className="mt-12 space-y-5">
+          {visibleCases.map((item, index) => (
             <article
               key={item.id}
-              className="feature-card grid grid-cols-1 gap-6 p-4 sm:p-5 md:grid-cols-12 md:items-center"
+              style={{animationDelay: `${index * 45}ms`}}
+              className="feature-card rks-hover-card rks-card-fade grid grid-cols-1 gap-6 p-4 sm:p-5 md:grid-cols-12 md:items-center"
             >
               <div className="mockup-pane flex min-h-[210px] items-center justify-center p-6 md:col-span-5">
                 <ScenarioMockup id={item.id} example={item.example} />

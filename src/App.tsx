@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useRef, useState, type CSSProperties} from 'react';
 import {EyebrowPill} from './components/EyebrowPill.js';
 import {FaqSection} from './components/FaqSection.js';
 import {Footer} from './components/Footer.js';
@@ -23,6 +23,14 @@ const HIGHLIGHTS = [
   {value: 'Rp0', label: 'gratis tanpa login'},
 ] as const;
 
+function motionDelay(delayMs: number): CSSProperties {
+  return {'--stagger-delay': `${delayMs}ms`} as CSSProperties;
+}
+
+function revealDelay(delayMs: number): CSSProperties {
+  return {'--reveal-delay': `${delayMs}ms`} as CSSProperties;
+}
+
 function App() {
   const [history, setHistory] = useState<HistoryItem[]>(() => loadHistory());
   const [prefillAlias, setPrefillAlias] = useState<PrefillAliasRequest | null>(null);
@@ -38,6 +46,44 @@ function App() {
       if (toastTimerRef.current !== null) {
         window.clearTimeout(toastTimerRef.current);
       }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') {
+      document
+        .querySelectorAll('[data-rks-reveal]')
+        .forEach((element) => element.classList.add('is-visible'));
+      return;
+    }
+
+    const observed = new WeakSet<Element>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      },
+      {threshold: 0.12, rootMargin: '0px 0px -8% 0px'},
+    );
+
+    function scan() {
+      document.querySelectorAll<HTMLElement>('[data-rks-reveal]:not(.is-visible)').forEach((element) => {
+        if (observed.has(element)) return;
+        observed.add(element);
+        observer.observe(element);
+      });
+    }
+
+    scan();
+    const mutation = new MutationObserver(scan);
+    mutation.observe(document.body, {childList: true, subtree: true});
+
+    return () => {
+      observer.disconnect();
+      mutation.disconnect();
     };
   }, []);
 
@@ -82,37 +128,50 @@ function App() {
       <main className="flex-1">
         {/* HERO SECTION — Obsidian Horizon */}
         <section id="shorten" className="horizon-wrapper relative scroll-mt-16 pt-16 pb-8 sm:pt-24">
-          <div className="horizon-glow-outer" aria-hidden="true" />
+          <div className="horizon-glow-outer rks-horizon-glow" aria-hidden="true" />
           <div className="horizon-core-beam" aria-hidden="true" />
           <div className="horizon-arc-shadow" aria-hidden="true" />
 
           <div className="relative z-10 mx-auto max-w-4xl px-5 text-center sm:px-8">
-            <EyebrowPill label="rks.biz.id · Pemendek Tautan & QR" className="mb-6" />
+            <div className="rks-hero-stagger" style={motionDelay(0)}>
+              <EyebrowPill label="rks.biz.id · Pemendek Tautan & QR" className="mb-6" />
+            </div>
 
-            <h1 className="font-display mx-auto max-w-2xl text-4xl font-medium tracking-[-0.02em] text-white sm:text-6xl sm:leading-[1.08]">
+            <h1
+              className="rks-hero-stagger font-display mx-auto max-w-2xl text-4xl font-medium tracking-[-0.02em] text-white sm:text-6xl sm:leading-[1.08]"
+              style={motionDelay(70)}
+            >
               Tautan panjang.
               <br />
               <span className="text-white">Jadi </span>
               <span className="text-[#93c5fd] italic">ringkas.</span>
             </h1>
 
-            <p className="mx-auto mt-5 max-w-lg text-sm leading-relaxed text-slate-300/85 sm:text-base">
+            <p
+              className="rks-hero-stagger mx-auto mt-5 max-w-lg text-sm leading-relaxed text-slate-300/85 sm:text-base"
+              style={motionDelay(140)}
+            >
               Tempel alamat web apa saja untuk membuat link rks.biz.id beserta kode QR siap unduh,
               gratis dan tanpa perlu daftar akun.
             </p>
 
-            <ShortenForm
-              onLinkCreated={handleLinkCreated}
-              onClicksUpdated={handleClicksUpdated}
-              prefillAlias={prefillAlias}
-              onNotify={showToast}
-            />
+            <div className="rks-hero-stagger" style={motionDelay(210)}>
+              <ShortenForm
+                onLinkCreated={handleLinkCreated}
+                onClicksUpdated={handleClicksUpdated}
+                prefillAlias={prefillAlias}
+                onNotify={showToast}
+              />
+            </div>
 
             {/* Space for luminous horizon ridge */}
             <div className="h-14 sm:h-20" aria-hidden="true" />
 
             {/* Micro Metadata Strip below Glow */}
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[10px] font-medium tracking-[0.22em] text-slate-400/90 uppercase">
+            <div
+              className="rks-hero-stagger flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[10px] font-medium tracking-[0.22em] text-slate-400/90 uppercase"
+              style={motionDelay(280)}
+            >
               <span>Link Pendek</span>
               <span aria-hidden="true" className="text-sky-300/60">
                 •
@@ -126,7 +185,10 @@ function App() {
           </div>
 
           {/* Bottom Hero Sub-bar */}
-          <div className="relative z-10 mx-auto mt-10 max-w-6xl border-t border-white/[0.06] px-5 pt-4 sm:px-8">
+          <div
+            className="rks-hero-stagger relative z-10 mx-auto mt-10 max-w-6xl border-t border-white/[0.06] px-5 pt-4 sm:px-8"
+            style={motionDelay(340)}
+          >
             <div className="flex flex-col items-center justify-between gap-3 text-[11px] text-slate-500 sm:flex-row">
               <span>Dari tautan panjang jadi alamat singkat yang siap dibagikan.</span>
               <div className="flex items-center gap-5">
@@ -147,6 +209,8 @@ function App() {
         {/* METRICS BAR */}
         <section
           aria-label="Ringkasan fitur"
+          data-rks-reveal
+          style={revealDelay(60)}
           className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20"
         >
           <dl className="grid grid-cols-2 gap-y-10 md:grid-cols-4 md:divide-x md:divide-white/[0.08]">

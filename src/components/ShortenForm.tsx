@@ -267,7 +267,9 @@ export function ShortenForm({
           <button
             type="submit"
             disabled={loading}
-            className="btn-white-pill inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 px-4 py-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-70 sm:px-5"
+            className={`btn-white-pill rks-shimmer-btn inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 px-4 py-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-70 sm:px-5 ${
+              loading ? 'is-loading' : ''
+            }`}
           >
             {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}
             <span>{loading ? 'Memproses' : 'Ringkas'}</span>
@@ -291,53 +293,60 @@ export function ShortenForm({
             <span>Pakai nama alias sendiri</span>
           </button>
 
-          {showCustom ? (
-            <div id="custom-alias-panel" className="mt-2.5 w-full max-w-sm">
-              <div className="rks-glass-chip rounded-2xl p-2">
-                <div className="rks-alias-shell flex items-center overflow-hidden rounded-full border border-white/10 bg-[#050811]/80 pr-3">
-                  <span className="flex shrink-0 items-center border-r border-white/10 px-3.5 py-2 text-[11px] text-slate-400 select-none">
-                    rks.biz.id/
-                  </span>
-                  <label htmlFor="alias-input" className="sr-only">
-                    Nama alias custom
-                  </label>
-                  <input
-                    id="alias-input"
-                    type="text"
-                    autoComplete="off"
-                    spellCheck={false}
-                    maxLength={32}
-                    value={customCode}
-                    onChange={(event) => setCustomCode(event.target.value)}
-                    placeholder="promo-kamu"
-                    aria-describedby="alias-helper"
-                    className="w-full min-w-0 bg-transparent px-3 py-2 text-xs text-white placeholder:text-slate-400 focus:outline-none"
-                  />
-                  {aliasValue ? (
-                    <span
-                      className={`inline-flex shrink-0 items-center gap-1 text-[10px] font-medium ${
-                        aliasIsValid ? 'text-emerald-300' : 'text-rose-300'
-                      }`}
-                    >
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full ${
-                          aliasIsValid ? 'bg-emerald-400' : 'bg-rose-400'
-                        }`}
-                      />
-                      <span>{aliasIsValid ? 'format ok' : 'cek format'}</span>
+          <div
+            id="custom-alias-panel"
+            className={`rks-collapse w-full ${showCustom ? 'is-open' : ''}`}
+            aria-hidden={!showCustom}
+            inert={!showCustom}
+          >
+            <div className="rks-collapse-inner">
+              <div className="mx-auto mt-2.5 w-full max-w-sm">
+                <div className="rks-glass-chip rounded-2xl p-2">
+                  <div className="rks-alias-shell flex items-center overflow-hidden rounded-full border border-white/10 bg-[#050811]/80 pr-3">
+                    <span className="flex shrink-0 items-center border-r border-white/10 px-3.5 py-2 text-[11px] text-slate-400 select-none">
+                      rks.biz.id/
                     </span>
-                  ) : null}
+                    <label htmlFor="alias-input" className="sr-only">
+                      Nama alias custom
+                    </label>
+                    <input
+                      id="alias-input"
+                      type="text"
+                      autoComplete="off"
+                      spellCheck={false}
+                      maxLength={32}
+                      value={customCode}
+                      onChange={(event) => setCustomCode(event.target.value)}
+                      placeholder="promo-kamu"
+                      aria-describedby="alias-helper"
+                      className="w-full min-w-0 bg-transparent px-3 py-2 text-xs text-white placeholder:text-slate-400 focus:outline-none"
+                    />
+                    {aliasValue ? (
+                      <span
+                        className={`inline-flex shrink-0 items-center gap-1 text-[10px] font-medium ${
+                          aliasIsValid ? 'text-emerald-300' : 'text-rose-300'
+                        }`}
+                      >
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            aliasIsValid ? 'bg-emerald-400' : 'bg-rose-400'
+                          }`}
+                        />
+                        <span>{aliasIsValid ? 'format ok' : 'cek format'}</span>
+                      </span>
+                    ) : null}
+                  </div>
+                  <p
+                    id="alias-helper"
+                    className="mt-2 px-1 text-center text-[10px] leading-relaxed text-slate-300"
+                  >
+                    3-32 karakter: huruf, angka, tanda hubung (-), atau garis bawah (_). Kosongkan
+                    untuk kode acak 5 karakter.
+                  </p>
                 </div>
-                <p
-                  id="alias-helper"
-                  className="mt-2 px-1 text-center text-[10px] leading-relaxed text-slate-300"
-                >
-                  3-32 karakter: huruf, angka, tanda hubung (-), atau garis bawah (_). Kosongkan
-                  untuk kode acak 5 karakter.
-                </p>
               </div>
             </div>
-          ) : null}
+          </div>
         </div>
       </form>
 
@@ -348,7 +357,7 @@ export function ShortenForm({
       ) : null}
 
       {result ? (
-        <div className="rks-result-card mt-5 rounded-2xl p-4 text-left sm:p-5">
+        <div className="rks-result-card rks-result-enter mt-5 rounded-2xl p-4 text-left sm:p-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center justify-between gap-2">
