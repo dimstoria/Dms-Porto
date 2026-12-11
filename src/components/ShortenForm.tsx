@@ -27,6 +27,7 @@ interface ShortenFormProps {
   onLinkCreated: (item: HistoryItem) => void;
   onClicksUpdated?: (code: string, clicks: number) => void;
   prefillAlias?: PrefillAliasRequest | null;
+  onNotify?: (message: string) => void;
 }
 
 interface CreatedLink {
@@ -39,6 +40,7 @@ export function ShortenForm({
   onLinkCreated,
   onClicksUpdated,
   prefillAlias,
+  onNotify,
 }: ShortenFormProps) {
   const [url, setUrl] = useState('');
   const [customCode, setCustomCode] = useState('');
@@ -140,6 +142,7 @@ export function ShortenForm({
     try {
       await navigator.clipboard.writeText(textToCopy);
       setCopied(true);
+      onNotify?.(`Tersalin: ${textToCopy}`);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
       // Clipboard API may be unavailable in restricted contexts.
@@ -151,6 +154,7 @@ export function ShortenForm({
     setDownloadingQr(true);
     try {
       await downloadQrPng(result.code);
+      onNotify?.(`Mengunduh qr-rks-${result.code}.png`);
     } finally {
       setDownloadingQr(false);
     }
@@ -164,7 +168,7 @@ export function ShortenForm({
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="rounded-2xl border border-white/14 bg-surface/90 p-3.5 shadow-[0_24px_80px_-24px_rgba(0,0,0,0.92)] backdrop-blur-xl sm:p-4"
+        className="rounded-2xl border border-white/[0.12] bg-[#0c111e]/90 p-3.5 shadow-[0_24px_80px_-24px_rgba(0,0,0,0.92)] backdrop-blur-xl sm:p-4"
       >
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-stretch">
           <div className="flex-1">
@@ -180,17 +184,15 @@ export function ShortenForm({
               value={url}
               onChange={(event) => setUrl(event.target.value)}
               placeholder="Tempel tautan panjang di sini, misalnya https://docs.google.com/..."
-              className="w-full rounded-xl border border-white/10 bg-bg/90 px-4 py-3 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-accent-strong sm:text-base"
+              className="w-full rounded-xl border border-white/10 bg-[#050811]/90 px-4 py-3 text-sm text-white placeholder:text-slate-500 transition-colors focus:border-sky-300/60 sm:text-base"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#060913] transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-70"
+            className="btn-white-pill inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 px-6 py-3 text-sm disabled:cursor-not-allowed disabled:opacity-70"
           >
-            {loading ? (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            ) : null}
+            {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
             <span>{loading ? 'Memproses...' : 'Ringkas Link'}</span>
             {!loading ? <ArrowUpRight className="h-4 w-4" aria-hidden="true" /> : null}
           </button>
@@ -202,7 +204,7 @@ export function ShortenForm({
             aria-expanded={showCustom}
             aria-controls="custom-alias-panel"
             onClick={() => setShowCustom((prev) => !prev)}
-            className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-ink-soft transition-colors hover:text-ink"
+            className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-400 transition-colors hover:text-white"
           >
             <ChevronDown
               className={`h-3.5 w-3.5 transition-transform ${showCustom ? 'rotate-180' : ''}`}
@@ -213,8 +215,8 @@ export function ShortenForm({
 
           {showCustom ? (
             <div id="custom-alias-panel" className="mt-3">
-              <div className="flex max-w-md items-stretch overflow-hidden rounded-xl border border-white/12 bg-bg/90 focus-within:border-accent-strong">
-                <span className="flex shrink-0 items-center border-r border-white/10 bg-white/[0.04] px-3 font-mono text-xs text-accent select-none sm:text-sm">
+              <div className="flex max-w-md items-stretch overflow-hidden rounded-xl border border-white/10 bg-[#050811]/90 focus-within:border-sky-300/60">
+                <span className="flex shrink-0 items-center border-r border-white/10 bg-white/[0.04] px-3 font-mono text-xs text-[#93c5fd] select-none sm:text-sm">
                   rks.biz.id/
                 </span>
                 <label htmlFor="alias-input" className="sr-only">
@@ -229,10 +231,10 @@ export function ShortenForm({
                   onChange={(event) => setCustomCode(event.target.value)}
                   placeholder="jadwal-acara"
                   aria-describedby="alias-helper"
-                  className="w-full bg-transparent px-3 py-2.5 font-mono text-xs text-ink placeholder:text-ink-muted focus:outline-none sm:text-sm"
+                  className="w-full bg-transparent px-3 py-2.5 font-mono text-xs text-white placeholder:text-slate-500 focus:outline-none sm:text-sm"
                 />
               </div>
-              <p id="alias-helper" className="mt-2 text-xs leading-relaxed text-ink-soft">
+              <p id="alias-helper" className="mt-2 text-xs leading-relaxed text-slate-400">
                 Gunakan 3 sampai 32 karakter: huruf, angka, tanda hubung (-), atau garis bawah (_).
                 Kosongkan bila ingin kode acak 5 karakter.
               </p>
@@ -251,7 +253,7 @@ export function ShortenForm({
       ) : null}
 
       {result ? (
-        <div className="mt-4 grid grid-cols-1 items-center gap-5 rounded-2xl border border-white/14 bg-surface/95 p-5 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:grid-cols-[1fr_auto]">
+        <div className="mt-4 grid grid-cols-1 items-center gap-5 rounded-2xl border border-sky-300/20 bg-[#0c111e]/95 p-5 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:grid-cols-[1fr_auto]">
           <div className="min-w-0">
             <p className="font-mono text-xs uppercase tracking-wider text-success">
               Link siap dipakai
@@ -260,11 +262,11 @@ export function ShortenForm({
               href={fullShortUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-1.5 block truncate font-mono text-xl font-semibold text-ink underline decoration-white/25 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent sm:text-2xl"
+              className="mt-1.5 block truncate font-mono text-xl font-semibold text-white underline decoration-white/25 underline-offset-4 transition-colors hover:text-[#93c5fd] hover:decoration-[#93c5fd] sm:text-2xl"
             >
               {displayShortUrl}
             </a>
-            <p className="mt-1.5 truncate text-xs text-ink-soft sm:text-sm" title={result.originalUrl}>
+            <p className="mt-1.5 truncate text-xs text-slate-400 sm:text-sm" title={result.originalUrl}>
               Tujuan: {result.originalUrl}
             </p>
 
@@ -273,7 +275,7 @@ export function ShortenForm({
                 type="button"
                 onClick={handleCopy}
                 aria-label={`Salin ${displayShortUrl}`}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#060913] transition-colors hover:bg-accent sm:text-sm"
+                className="btn-white-pill inline-flex cursor-pointer items-center gap-1.5 px-4 py-2 text-xs sm:text-sm"
               >
                 {copied ? (
                   <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -287,13 +289,13 @@ export function ShortenForm({
                 href={fullShortUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/14 bg-white/[0.04] px-4 py-2 text-xs font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.08] sm:text-sm"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-4 py-2 text-xs font-medium text-white transition-colors hover:border-sky-300/30 hover:bg-white/[0.08] sm:text-sm"
               >
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 Buka
               </a>
 
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-2 font-mono text-xs tabular-nums text-ink-soft">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-2 font-mono text-xs tabular-nums text-slate-400">
                 <span>
                   {result.clicks !== null ? `${result.clicks} klik` : 'Statistik tidak tersedia'}
                 </span>
@@ -302,7 +304,7 @@ export function ShortenForm({
                   onClick={() => void refreshStats(result.code)}
                   disabled={refreshingStats}
                   aria-label={`Muat ulang jumlah klik untuk ${displayShortUrl}`}
-                  className="inline-flex cursor-pointer items-center text-ink-soft transition-colors hover:text-ink disabled:opacity-50"
+                  className="inline-flex cursor-pointer items-center text-slate-400 transition-colors hover:text-white disabled:opacity-50"
                 >
                   <RefreshCw
                     className={`h-3.5 w-3.5 ${refreshingStats ? 'animate-spin' : ''}`}
@@ -331,7 +333,7 @@ export function ShortenForm({
               type="button"
               onClick={() => void handleDownloadQr()}
               disabled={downloadingQr}
-              className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/14 bg-white/[0.05] px-3.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.1] disabled:opacity-60"
+              className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/12 bg-white/[0.05] px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:border-sky-300/30 hover:bg-white/[0.1] disabled:opacity-60"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               Unduh QR

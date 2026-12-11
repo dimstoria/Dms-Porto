@@ -23,30 +23,30 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <section id="cara-kerja" className="scroll-mt-16 border-t border-white/[0.08] py-16 sm:py-24">
+    <section id="cara-kerja" className="scroll-mt-16 border-t border-white/[0.06] py-16 sm:py-24">
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <EyebrowPill label="CARA KERJA" />
-          <h2 className="mt-5 text-3xl font-semibold tracking-[-0.025em] text-ink sm:text-4xl">
+          <EyebrowPill label="Cara Kerja" className="mb-5" />
+          <h2 className="text-3xl font-medium tracking-[-0.025em] text-white sm:text-5xl sm:leading-[1.12]">
             Tiga langkah cepat.
-            <span className="block text-accent">Siap tempel atau cetak.</span>
+            <br />
+            <span className="text-[#93c5fd]">Siap tempel atau cetak.</span>
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-ink-soft sm:text-base">
+          <p className="mx-auto mt-4 max-w-md text-xs leading-relaxed text-slate-400 sm:text-sm">
             Dari tautan panjang sampai link pendek dan kode QR dalam hitungan detik.
           </p>
         </div>
 
-        <ol className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-3">
+        <ol className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3">
           {STEPS.map((step) => (
-            <li
-              key={step.number}
-              className="rounded-2xl border border-white/[0.08] bg-surface p-6 transition-colors hover:border-white/14"
-            >
-              <span className="inline-flex rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-0.5 font-mono text-xs font-medium text-accent">
+            <li key={step.number} className="feature-card p-6">
+              <span className="inline-flex rounded-full border border-sky-400/30 bg-sky-400/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-sky-200">
                 {step.number}
               </span>
-              <h3 className="mt-4 text-base font-semibold tracking-tight text-ink">{step.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-soft">{step.description}</p>
+              <h3 className="mt-4 text-base font-medium leading-snug text-white">{step.title}</h3>
+              <p className="mt-2.5 text-xs leading-relaxed text-slate-400 sm:text-sm">
+                {step.description}
+              </p>
             </li>
           ))}
         </ol>

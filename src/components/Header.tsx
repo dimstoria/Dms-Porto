@@ -1,74 +1,99 @@
+import {Menu, X} from 'lucide-react';
+import {useState} from 'react';
+
 export function Header() {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
   return (
-    <header className="sticky top-0 z-30 h-16 border-b border-white/[0.06] bg-bg/80 backdrop-blur-md">
-      <div className="mx-auto grid h-full max-w-5xl grid-cols-[1fr_auto] items-center gap-4 px-5 sm:grid-cols-[1fr_auto_1fr] sm:px-8">
-        <a href="#shorten" className="inline-flex items-center gap-2.5 justify-self-start text-ink">
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 64 64"
-            fill="none"
+    <header className="sticky top-0 z-40 border-b border-white/[0.05] bg-[#050811]/75 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
+        <a
+          href="#shorten"
+          onClick={() => setMobileOpen(false)}
+          className="flex items-center gap-2.5 text-sm font-medium tracking-tight text-white"
+        >
+          <span
             aria-hidden="true"
-            className="shrink-0"
+            className="flex h-6 w-6 items-center justify-center rounded-full border border-white/25 bg-white/5"
           >
-            <rect width="64" height="64" rx="14" fill="#0E1424" />
-            <rect
-              x="2"
-              y="2"
-              width="60"
-              height="60"
-              rx="12"
-              stroke="#8AB8F0"
-              strokeOpacity="0.38"
-              strokeWidth="3"
-            />
-            <path
-              d="M14 15H31.5C38.8 15 43 19.2 43 25.4C43 30.5 39.7 34.3 34.4 35.3L43.2 49H34.8L27 36H21.2V49H14V15ZM21.2 21.4V29.8H30.4C33.8 29.8 35.8 28.1 35.8 25.6C35.8 23.1 33.8 21.4 30.4 21.4H21.2Z"
-              fill="#F8FAFC"
-            />
-            <rect x="44.5" y="44" width="7.5" height="5" rx="1.5" fill="#8AB8F0" />
-          </svg>
-          <span className="text-sm font-semibold tracking-tight text-ink sm:text-base">
-            Ringkas
+            <span className="h-2 w-2 rounded-full bg-white shadow-[0_0_8px_#93c5fd]" />
+          </span>
+          <span>Ringkas</span>
+          <span className="hidden font-mono text-[11px] font-normal text-slate-500 sm:inline">
+            / rks.biz.id
           </span>
         </a>
 
         <nav
           aria-label="Navigasi utama"
-          className="hidden items-center justify-center gap-7 sm:flex"
+          className="hidden items-center gap-7 text-xs font-normal text-slate-400 md:flex"
         >
+          <a href="#cara-kerja" className="transition hover:text-white">
+            Cara Kerja
+          </a>
+          <a href="#contoh-pakai" className="transition hover:text-white">
+            Contoh Pakai
+          </a>
+          <a href="#faq" className="transition hover:text-white">
+            FAQ
+          </a>
+        </nav>
+
+        <div className="flex items-center gap-2.5">
+          <a href="#shorten" className="btn-white-pill px-4 py-2 text-xs">
+            Buat Link
+          </a>
+          <button
+            type="button"
+            aria-label="Toggle Menu"
+            aria-expanded={mobileOpen}
+            aria-controls="mobileMenu"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-white/10 text-slate-300 transition hover:bg-white/5 md:hidden"
+          >
+            {mobileOpen ? (
+              <X className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Menu className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      <div
+        id="mobileMenu"
+        className={`${
+          mobileOpen ? 'block' : 'hidden'
+        } border-t border-white/[0.06] bg-[#070b16] px-5 py-4 md:hidden`}
+      >
+        <div className="flex flex-col gap-3 text-sm text-slate-300">
+          <a
+            href="#shorten"
+            onClick={() => setMobileOpen(false)}
+            className="transition hover:text-white"
+          >
+            Buat Link
+          </a>
           <a
             href="#cara-kerja"
-            className="text-xs font-medium text-ink-soft transition-colors hover:text-ink"
+            onClick={() => setMobileOpen(false)}
+            className="transition hover:text-white"
           >
             Cara Kerja
           </a>
           <a
             href="#contoh-pakai"
-            className="text-xs font-medium text-ink-soft transition-colors hover:text-ink"
+            onClick={() => setMobileOpen(false)}
+            className="transition hover:text-white"
           >
             Contoh Pakai
           </a>
           <a
             href="#faq"
-            className="text-xs font-medium text-ink-soft transition-colors hover:text-ink"
+            onClick={() => setMobileOpen(false)}
+            className="transition hover:text-white"
           >
             FAQ
-          </a>
-        </nav>
-
-        <div className="flex items-center gap-3 justify-self-end">
-          <a
-            href="#faq"
-            className="text-xs font-medium text-ink-soft transition-colors hover:text-ink sm:hidden"
-          >
-            FAQ
-          </a>
-          <a
-            href="#shorten"
-            className="inline-flex items-center rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#060913] transition-colors hover:bg-accent"
-          >
-            Buat Link
           </a>
         </div>
       </div>

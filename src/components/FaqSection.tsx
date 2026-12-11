@@ -37,20 +37,20 @@ export function FaqSection() {
   }
 
   return (
-    <section id="faq" className="scroll-mt-16 border-t border-white/[0.08] py-16 sm:py-24">
+    <section id="faq" className="scroll-mt-16 border-t border-white/[0.06] py-16 sm:py-24">
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[0.38fr_0.62fr] lg:gap-12">
           <div>
-            <EyebrowPill label="PERTANYAAN UMUM" />
-            <h2 className="mt-5 text-3xl font-semibold tracking-[-0.025em] text-ink sm:text-4xl">
+            <EyebrowPill label="Pertanyaan Umum" className="mb-5 justify-start" />
+            <h2 className="text-3xl font-medium tracking-[-0.025em] text-white sm:text-4xl">
               Pertanyaan Umum
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-ink-soft sm:text-base">
+            <p className="mt-3 text-xs leading-relaxed text-slate-400 sm:text-sm">
               Jawaban jujur seputar cara kerja, aturan alias, dan penyimpanan data di Ringkas.
             </p>
           </div>
 
-          <div className="divide-y divide-white/[0.08] overflow-hidden rounded-2xl border border-white/[0.08] bg-surface">
+          <div className="divide-y divide-white/[0.08] overflow-hidden rounded-[18px] border border-white/[0.08] bg-[#0c111e]">
             {FAQ_ITEMS.map((item, index) => {
               const isOpen = openIndex === index;
               const panelId = `faq-panel-${index}`;
@@ -65,12 +65,12 @@ export function FaqSection() {
                       aria-expanded={isOpen}
                       aria-controls={panelId}
                       onClick={() => toggleItem(index)}
-                      className="flex w-full cursor-pointer items-start justify-between gap-4 py-5 text-left text-sm font-medium text-ink transition-colors hover:text-accent sm:text-base"
+                      className="flex w-full cursor-pointer items-start justify-between gap-4 py-5 text-left text-sm font-medium text-white transition-colors hover:text-[#93c5fd] sm:text-base"
                     >
                       <span>{item.question}</span>
                       <span
                         aria-hidden="true"
-                        className="mt-0.5 shrink-0 font-mono text-lg leading-none text-accent"
+                        className="mt-0.5 shrink-0 font-mono text-lg leading-none text-[#93c5fd]"
                       >
                         {isOpen ? '−' : '+'}
                       </span>
@@ -81,7 +81,7 @@ export function FaqSection() {
                       id={panelId}
                       role="region"
                       aria-labelledby={buttonId}
-                      className="pb-5 pr-8 text-sm leading-relaxed text-ink-soft"
+                      className="pb-5 pr-8 text-xs leading-relaxed text-slate-400 sm:text-sm"
                     >
                       {item.answer}
                     </div>

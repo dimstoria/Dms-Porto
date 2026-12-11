@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {EyebrowPill} from './components/EyebrowPill.js';
 import {FaqSection} from './components/FaqSection.js';
 import {Footer} from './components/Footer.js';
@@ -26,10 +26,30 @@ const HIGHLIGHTS = [
 function App() {
   const [history, setHistory] = useState<HistoryItem[]>(() => loadHistory());
   const [prefillAlias, setPrefillAlias] = useState<PrefillAliasRequest | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     saveHistory(history);
   }, [history]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  function showToast(message: string) {
+    setToastMessage(message);
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage(null);
+    }, 2600);
+  }
 
   function handleLinkCreated(item: HistoryItem) {
     setHistory((prev) => upsertHistoryItem(prev, item));
@@ -41,6 +61,7 @@ function App() {
 
   function handleClearHistory() {
     setHistory([]);
+    showToast('Riwayat lokal dibersihkan.');
   }
 
   function handleClicksUpdated(code: string, clicks: number) {
@@ -49,35 +70,33 @@ function App() {
 
   function handleSelectAlias(alias: string) {
     setPrefillAlias({value: alias, nonce: Date.now()});
+    showToast(`Alias rks.biz.id/${alias} siap dicoba — tempel URL tujuanmu.`);
     const heroEl = document.getElementById('shorten');
     heroEl?.scrollIntoView({behavior: 'smooth', block: 'start'});
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-bg text-ink">
+    <div className="flex min-h-dvh flex-col bg-[#050811] text-[#f8fafc]">
       <Header />
 
       <main className="flex-1">
-        <section
-          id="shorten"
-          className="relative scroll-mt-16 overflow-x-clip pt-14 pb-16 sm:pt-20 sm:pb-24"
-        >
-          {/* Horizon glow backdrop */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-            <div className="horizon-backdrop absolute inset-x-[-15%] top-[18%] bottom-[-8%]" />
-            <div className="horizon-core-beam absolute inset-x-[-10%] bottom-[20%] h-14 opacity-70 sm:bottom-[22%] sm:h-16" />
-            <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-bg via-bg/85 to-transparent" />
-          </div>
+        {/* HERO SECTION — Obsidian Horizon */}
+        <section id="shorten" className="horizon-wrapper relative scroll-mt-16 pt-16 pb-8 sm:pt-24">
+          <div className="horizon-glow-outer" aria-hidden="true" />
+          <div className="horizon-core-beam" aria-hidden="true" />
+          <div className="horizon-arc-shadow" aria-hidden="true" />
 
-          <div className="relative z-10 mx-auto max-w-5xl px-5 text-center sm:px-8">
-            <EyebrowPill label="rks.biz.id · PEMENDEK TAUTAN & QR" />
+          <div className="relative z-10 mx-auto max-w-4xl px-5 text-center sm:px-8">
+            <EyebrowPill label="rks.biz.id · Pemendek Tautan & QR" className="mb-6" />
 
-            <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-semibold leading-[1.06] tracking-[-0.03em] text-ink sm:text-5xl lg:text-6xl">
+            <h1 className="mx-auto max-w-2xl text-4xl font-medium tracking-[-0.03em] text-white sm:text-6xl sm:leading-[1.08]">
               Tautan panjang.
-              <span className="block text-accent">Jadi ringkas.</span>
+              <br />
+              <span className="text-white">Jadi </span>
+              <span className="text-[#93c5fd]">ringkas.</span>
             </h1>
 
-            <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-ink-soft sm:text-base">
+            <p className="mx-auto mt-5 max-w-lg text-sm leading-relaxed text-slate-300/85 sm:text-base">
               Tempel alamat web apa saja untuk membuat link rks.biz.id beserta kode QR siap unduh,
               gratis dan tanpa perlu daftar akun.
             </p>
@@ -86,39 +105,60 @@ function App() {
               onLinkCreated={handleLinkCreated}
               onClicksUpdated={handleClicksUpdated}
               prefillAlias={prefillAlias}
+              onNotify={showToast}
             />
 
-            <p className="mt-12 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.18em] text-accent/85 sm:mt-16">
-              <span>LINK PENDEK</span>
-              <span aria-hidden="true" className="text-accent/50">
-                &middot;
+            {/* Space for luminous horizon ridge */}
+            <div className="h-14 sm:h-20" aria-hidden="true" />
+
+            {/* Micro Metadata Strip below Glow */}
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[10px] font-medium tracking-[0.22em] text-slate-400/90 uppercase">
+              <span>Link Pendek</span>
+              <span aria-hidden="true" className="text-sky-300/60">
+                •
               </span>
-              <span>KODE QR</span>
-              <span aria-hidden="true" className="text-accent/50">
-                &middot;
+              <span>Kode QR</span>
+              <span aria-hidden="true" className="text-sky-300/60">
+                •
               </span>
-              <span>TANPA LOGIN</span>
-            </p>
+              <span>Tanpa Login</span>
+            </div>
+          </div>
+
+          {/* Bottom Hero Sub-bar */}
+          <div className="relative z-10 mx-auto mt-10 max-w-6xl border-t border-white/[0.06] px-5 pt-4 sm:px-8">
+            <div className="flex flex-col items-center justify-between gap-3 text-[11px] text-slate-500 sm:flex-row">
+              <span>Dari tautan panjang jadi alamat singkat yang siap dibagikan.</span>
+              <div className="flex items-center gap-5">
+                <a href="#cara-kerja" className="transition hover:text-slate-200">
+                  Cara Kerja
+                </a>
+                <a href="#contoh-pakai" className="transition hover:text-slate-200">
+                  Contoh Pakai
+                </a>
+                <a href="#faq" className="transition hover:text-slate-200">
+                  FAQ
+                </a>
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* 4-column real highlights */}
-        <section aria-label="Ringkasan fitur" className="border-t border-white/[0.08] py-10 sm:py-12">
-          <div className="mx-auto max-w-5xl px-5 sm:px-8">
-            <dl className="grid grid-cols-2 gap-y-8 md:grid-cols-4 md:divide-x md:divide-white/10">
-              {HIGHLIGHTS.map((item, index) => (
-                <div
-                  key={item.value}
-                  className={index > 0 ? 'md:pl-8' : ''}
-                >
-                  <dt className="text-3xl font-semibold tracking-[-0.03em] text-ink sm:text-4xl">
-                    {item.value}
-                  </dt>
-                  <dd className="mt-1.5 text-xs text-ink-soft sm:text-sm">{item.label}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+        {/* METRICS BAR */}
+        <section
+          aria-label="Ringkasan fitur"
+          className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20"
+        >
+          <dl className="grid grid-cols-2 gap-y-10 md:grid-cols-4 md:divide-x md:divide-white/[0.08]">
+            {HIGHLIGHTS.map((item) => (
+              <div key={item.value} className="px-4 text-left sm:px-8">
+                <dt className="text-3xl font-light tracking-tight text-white sm:text-4xl">
+                  {item.value}
+                </dt>
+                <dd className="mt-2 text-xs text-slate-500">{item.label}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
 
         <LinkHistory
@@ -126,6 +166,7 @@ function App() {
           onRemove={handleRemoveHistory}
           onClear={handleClearHistory}
           onClicksUpdated={handleClicksUpdated}
+          onNotify={showToast}
         />
 
         <HowItWorks />
@@ -134,6 +175,17 @@ function App() {
       </main>
 
       <Footer />
+
+      {/* TOAST NOTIFICATION */}
+      <div
+        role="status"
+        aria-live="polite"
+        className={`pointer-events-none fixed top-5 right-5 z-50 rounded-xl border border-sky-400/30 bg-[#0d1526]/95 px-4 py-2.5 text-xs text-sky-100 shadow-xl backdrop-blur-md transition duration-300 ${
+          toastMessage ? 'translate-y-0 opacity-100' : 'translate-y-[-16px] opacity-0'
+        }`}
+      >
+        {toastMessage ?? ''}
+      </div>
     </div>
   );
 }

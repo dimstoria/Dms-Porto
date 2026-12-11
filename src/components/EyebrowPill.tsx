@@ -1,15 +1,16 @@
 interface EyebrowPillProps {
   label: string;
+  className?: string;
 }
 
-export function EyebrowPill({label}: EyebrowPillProps) {
+export function EyebrowPill({label, className = ''}: EyebrowPillProps) {
   return (
-    <div className="inline-flex items-center gap-3">
-      <span className="h-1.5 w-1.5 rounded-full bg-accent/70" aria-hidden="true" />
-      <span className="rounded-full border border-white/12 bg-white/[0.03] px-3.5 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-accent">
-        {label}
-      </span>
-      <span className="h-1.5 w-1.5 rounded-full bg-accent/70" aria-hidden="true" />
+    <div className={`eyebrow-badge justify-center ${className}`.trim()}>
+      <span className="eyebrow-line" aria-hidden="true" />
+      <span className="eyebrow-dot" aria-hidden="true" />
+      <span className="eyebrow-pill">{label}</span>
+      <span className="eyebrow-dot" aria-hidden="true" />
+      <span className="eyebrow-line-right" aria-hidden="true" />
     </div>
   );
 }
