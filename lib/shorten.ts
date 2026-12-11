@@ -1,7 +1,7 @@
 import {nanoid} from 'nanoid';
 import {codeExists, insertLink, type LinkRecord} from './db.js';
 
-const CODE_LENGTH = 7;
+const CODE_LENGTH = 5;
 const MAX_ATTEMPTS = 5;
 const RESERVED_CODES = new Set(['api', 'favicon.ico', 'robots.txt', 'sitemap.xml']);
 

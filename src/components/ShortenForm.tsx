@@ -34,9 +34,11 @@ export function ShortenForm() {
     }
   }
 
+  const displayUrl = shortUrl?.replace(/^https?:\/\//, '') ?? null;
+
   async function handleCopy() {
-    if (!shortUrl) return;
-    await navigator.clipboard.writeText(shortUrl);
+    if (!displayUrl) return;
+    await navigator.clipboard.writeText(displayUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
@@ -103,7 +105,7 @@ export function ShortenForm() {
             rel="noopener noreferrer"
             className="truncate text-base font-semibold text-brand hover:underline"
           >
-            {shortUrl}
+            {displayUrl}
           </a>
           <button
             type="button"
