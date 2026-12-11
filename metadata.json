@@ -1,6 +1,6 @@
 {
-  "name": "Dimstoria — dms porto",
-  "description": "Explore Dimstoria's commercial films, minimalist music videos, Log-to-final color grading breakdowns, and interactive NLE cutdowns.",
+  "name": "Ringkas",
+  "description": "Ringkas is a free URL shortener — paste a long URL and get a short, shareable link instantly.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": []
 }

@@ -1,25 +1,28 @@
-# dms porto — Dimstoria
+# Ringkas
 
-Portfolio site for Dimstoria (Dimas) — Director, Video Editor & Colorist
-based in Jakarta. Live at https://dimstoria.studio (redeploy pending).
+A minimal URL shortener, inspired by [T.LY](https://t.ly/links). Paste a long
+URL, get a short link back, and share it anywhere.
 
 ## Stack
 
 - React 19 + Vite + Tailwind CSS 4 + TypeScript
 - Express server (`server.ts`) for local development only
-- Hosting: Vercel, from the `main` branch
+- Postgres for storing short links (works with Vercel Postgres, Neon,
+  Supabase, or any standard Postgres instance)
+- Hosting: Vercel, via `vercel.json` rewrites + serverless functions under
+  `api/`
 
 ## Run locally
 
 ```sh
-npm install --legacy-peer-deps
+npm install
 cp .env.example .env
+# edit .env: set DATABASE_URL to a reachable Postgres instance
 npm run dev
 ```
 
-> `npm install` needs `--legacy-peer-deps`: vite 8.4 wants esbuild
-> ^0.27/0.28 while the repo pins esbuild ^0.25, so a strict install fails
-> with `ERESOLVE`.
+The `links` table is created automatically on first use — no manual
+migration needed.
 
 ## Scripts
 
@@ -29,31 +32,31 @@ npm run dev
 - `npm run lint` — typecheck (`tsc --noEmit`)
 - `npm test` — run the vitest unit tests (`vitest run`)
 
-## Modes
+## How it works
 
-- **Just Guest** — public access to the showreel, grading slider, timeline
-  cutdowns, and The Agent.
-- **Dev Mode** — media studio and project-brief inbox, unlocked with a PIN.
-  The PIN is set via the `STUDIO_DEV_PIN` environment variable only; there
-  is no default PIN in the repo.
+- `POST /api/shorten` — body `{ url, customCode? }`, returns
+  `{ code, originalUrl, shortUrl }`. Generates a random 7-character code
+  unless a valid, unused `customCode` is supplied.
+- Visiting a short link (e.g. `https://your-domain.com/abc1234`) redirects
+  (302) to the original URL and increments its click counter.
+  - In local dev, this is handled by `server.ts`.
+  - On Vercel, `vercel.json` rewrites any single-segment path to
+    `api/redirect.ts`, which looks up the code and redirects.
 
 ## Deploy (Vercel)
 
 Deploy from `main` and set these environment variables in
 Vercel > Settings > Environment Variables:
 
-- `GEMINI_API_KEY`
-- `STUDIO_DEV_PIN`
-- `APP_URL=https://dimstoria.studio`
+- `DATABASE_URL` — a Postgres connection string (e.g. from Vercel Postgres
+  or Neon)
+- `APP_URL` — the canonical URL of your deployment, e.g.
+  `https://your-domain.com`
 
 ## Notes
 
-- Project briefs are sent by email (mailto) — there is no form service or
-  server inbox on a static-only deployment, and the site never claims a
-  brief was saved unless the server actually saved it.
-- Media-studio edits are device-only (localStorage / IndexedDB) and do not
-  sync across devices.
-- Gemini chat needs a server API (`/api/gemini/chat`); it is disabled in
-  the static deployment until that handler moves to a Vercel Function.
-- Inquiries and media config used to be stored in local `.data` JSON files
-  by the Express server; that only works when the server is running.
+- There is no login/dashboard in this version — links are created
+  anonymously and are not listed anywhere in the UI. Click counts are
+  tracked in the database for future use but are not currently displayed.
+- Reserved paths (`/api/*`, `/favicon.ico`, `/robots.txt`, `/sitemap.xml`)
+  can never be used as short codes or custom aliases.
