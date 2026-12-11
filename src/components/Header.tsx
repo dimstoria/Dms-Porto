@@ -10,18 +10,16 @@ export function Header() {
         <a
           href="#shorten"
           onClick={() => setMobileOpen(false)}
-          className="font-display flex items-center gap-2.5 text-base font-semibold tracking-tight text-white"
+          aria-label="Ringkas by DmsLabs, kembali ke atas"
+          className="flex items-center"
         >
-          <span
-            aria-hidden="true"
-            className="flex h-6 w-6 items-center justify-center rounded-full border border-white/25 bg-white/5"
-          >
-            <span className="h-2 w-2 rounded-full bg-white shadow-[0_0_8px_#93c5fd]" />
-          </span>
-          <span>Ringkas</span>
-          <span className="hidden font-mono text-[11px] font-normal text-slate-500 sm:inline">
-            / rks.biz.id
-          </span>
+          <img
+            src="/logo-ringkas-lockup.png"
+            alt="Ringkas by DmsLabs"
+            width={1592}
+            height={506}
+            className="h-7 w-auto sm:h-8"
+          />
         </a>
 
         <nav

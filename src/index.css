@@ -264,6 +264,105 @@
   box-shadow: 0 0 24px rgba(147, 197, 253, 0.35);
 }
 
+/* Floating pill shortener */
+.rks-pill-wrap {
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  border-radius: 9999px;
+  background: rgba(8, 13, 26, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 20px 44px -14px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  transition:
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.rks-pill-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    180px circle at var(--mx) var(--my),
+    rgba(186, 230, 253, 0.75),
+    rgba(147, 197, 253, 0.15) 45%,
+    transparent 72%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.rks-pill-wrap:hover::before,
+.rks-pill-wrap:focus-within::before {
+  opacity: 1;
+}
+
+.rks-pill-wrap:focus-within {
+  border-color: rgba(147, 197, 253, 0.58);
+  box-shadow:
+    0 22px 50px -12px rgba(0, 0, 0, 0.78),
+    0 0 36px -6px rgba(147, 197, 253, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.rks-glass-chip {
+  background: rgba(5, 8, 17, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.rks-chip-button {
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.rks-chip-button:hover {
+  border-color: rgba(147, 197, 253, 0.45);
+  color: #ffffff;
+}
+
+.rks-alias-shell:focus-within {
+  border-color: rgba(147, 197, 253, 0.5);
+}
+
+.rks-result-card {
+  background: rgba(8, 13, 26, 0.88);
+  border: 1px solid rgba(147, 197, 253, 0.28);
+  box-shadow: 0 22px 48px -14px rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  animation: rksFadeUp 0.25s ease-out;
+}
+
+@keyframes rksFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
@@ -288,6 +387,10 @@
   }
 
   .horizon-glow-outer {
+    animation: none;
+  }
+
+  .rks-result-card {
     animation: none;
   }
 }
