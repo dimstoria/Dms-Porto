@@ -9,8 +9,8 @@ function App() {
     <div className="flex min-h-dvh flex-col">
       <Header />
 
-      <main className="flex flex-1 flex-col justify-center">
-        <section className="relative overflow-hidden">
+      <main className="flex flex-1 flex-col">
+        <section className="relative flex flex-1 flex-col items-center justify-center overflow-hidden">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
@@ -20,7 +20,7 @@ function App() {
             <div className="absolute bottom-[-8rem] left-[-6rem] h-72 w-72 rounded-full bg-brand/10 blur-3xl" />
           </div>
 
-          <div className="mx-auto flex max-w-5xl flex-col items-center px-5 pb-16 pt-16 text-center sm:pt-24">
+          <div className="mx-auto flex max-w-5xl flex-col items-center px-5 py-16 text-center">
             <span className="animate-fade-in-up flex items-center gap-1.5 rounded-full border border-brand/20 bg-brand-light px-3.5 py-1.5 text-xs font-semibold text-brand">
               <Sparkles className="h-3.5 w-3.5" />
               Gratis &middot; Tanpa Login &middot; Tanpa Ribet
