@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
-Sitemap: https://dimstoria.studio/sitemap.xml
+Disallow: /api/
+Sitemap: https://your-domain.com/sitemap.xml
