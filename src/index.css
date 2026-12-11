@@ -8,6 +8,8 @@
   --color-brand: #2563eb;
   --color-brand-dark: #1d4ed8;
   --color-brand-light: #eff6ff;
+  --color-accent: #7c3aed;
+  --color-accent-light: #f5f3ff;
   --color-ink: #0f172a;
   --color-ink-soft: #475569;
   --color-bg: #f8fafc;
@@ -40,4 +42,39 @@
 
 .focus-ring:focus-visible {
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+}
+
+.card-shadow-lg {
+  box-shadow:
+    0 2px 4px rgba(15, 23, 42, 0.04),
+    0 24px 48px -16px rgba(37, 99, 235, 0.18);
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animation-delay-100 {
+  animation-delay: 0.1s;
+}
+
+.animation-delay-200 {
+  animation-delay: 0.2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in-up {
+    animation: none;
+  }
 }
