@@ -2,7 +2,7 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-border bg-bg-subtle/60 py-10">
+    <footer className="border-t border-white/[0.08] bg-bg-subtle py-10">
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div className="max-w-lg space-y-2">
@@ -23,22 +23,28 @@ export function Footer() {
             <a href="#shorten" className="transition-colors hover:text-ink">
               Buat Link
             </a>
-            <span aria-hidden="true">&middot;</span>
+            <span aria-hidden="true" className="text-white/20">
+              &middot;
+            </span>
             <a href="#cara-kerja" className="transition-colors hover:text-ink">
               Cara Kerja
             </a>
-            <span aria-hidden="true">&middot;</span>
+            <span aria-hidden="true" className="text-white/20">
+              &middot;
+            </span>
             <a href="#contoh-pakai" className="transition-colors hover:text-ink">
               Contoh Pakai
             </a>
-            <span aria-hidden="true">&middot;</span>
+            <span aria-hidden="true" className="text-white/20">
+              &middot;
+            </span>
             <a href="#faq" className="transition-colors hover:text-ink">
               FAQ
             </a>
           </nav>
         </div>
 
-        <p className="mt-8 border-t border-border pt-6 font-mono text-xs text-ink-soft">
+        <p className="mt-8 border-t border-white/[0.08] pt-6 font-mono text-xs text-ink-muted">
           &copy; {year} Ringkas &middot; rks.biz.id
         </p>
       </div>

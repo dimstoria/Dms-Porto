@@ -52,28 +52,28 @@ export function LinkHistory({
   }
 
   return (
-    <section aria-labelledby="riwayat-heading" className="border-t border-border py-12 sm:py-14">
+    <section aria-labelledby="riwayat-heading" className="border-t border-white/[0.08] py-12 sm:py-14">
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <div className="flex items-baseline gap-2.5">
             <h2
               id="riwayat-heading"
-              className="font-display text-2xl font-medium tracking-tight text-ink"
+              className="text-lg font-semibold tracking-tight text-ink sm:text-xl"
             >
               Riwayat di Perangkat Ini
             </h2>
-            <span className="font-mono text-xs text-ink-soft">({items.length})</span>
+            <span className="font-mono text-xs text-accent">({items.length})</span>
           </div>
           <button
             type="button"
             onClick={onClear}
-            className="cursor-pointer text-xs font-medium text-ink-soft underline decoration-border-strong underline-offset-4 transition-colors hover:text-error hover:decoration-error"
+            className="cursor-pointer text-xs font-medium text-ink-soft underline decoration-white/20 underline-offset-4 transition-colors hover:text-error hover:decoration-error"
           >
             Bersihkan Riwayat
           </button>
         </div>
 
-        <ul className="mt-5 divide-y divide-border border-y border-border">
+        <ul className="mt-5 divide-y divide-white/[0.08] overflow-hidden rounded-2xl border border-white/[0.08] bg-surface">
           {items.map((item) => {
             const displayUrl = formatDisplayShortUrl(item.code);
             const fullUrl = formatFullShortUrl(item.code);
@@ -84,7 +84,7 @@ export function LinkHistory({
             return (
               <li
                 key={item.code}
-                className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -92,7 +92,7 @@ export function LinkHistory({
                       href={fullUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-mono text-sm font-semibold text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+                      className="font-mono text-sm font-semibold text-ink underline decoration-white/20 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
                     >
                       {displayUrl}
                     </a>
@@ -121,12 +121,12 @@ export function LinkHistory({
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => void handleCopy(item.code)}
                     aria-label={`Salin ${displayUrl}`}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-border-strong hover:bg-bg-subtle"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.09]"
                   >
                     {isCopied ? (
                       <Check className="h-3.5 w-3.5 text-success" aria-hidden="true" />
@@ -140,7 +140,7 @@ export function LinkHistory({
                     type="button"
                     onClick={() => void downloadQrPng(item.code)}
                     aria-label={`Unduh QR ${displayUrl}`}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-border-strong hover:bg-bg-subtle"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.09]"
                   >
                     <Download className="h-3.5 w-3.5" aria-hidden="true" />
                     Unduh QR
@@ -150,7 +150,7 @@ export function LinkHistory({
                     href={fullUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:border-border-strong hover:bg-bg-subtle"
+                    className="inline-flex items-center gap-1 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-white/25 hover:bg-white/[0.09]"
                   >
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     Buka
@@ -160,7 +160,7 @@ export function LinkHistory({
                     type="button"
                     onClick={() => onRemove(item.code)}
                     aria-label={`Hapus ${displayUrl} dari riwayat perangkat ini`}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-soft transition-colors hover:border-error-border hover:bg-error-bg hover:text-error"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-ink-soft transition-colors hover:border-error-border hover:bg-error-bg hover:text-error"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     Hapus
@@ -171,7 +171,7 @@ export function LinkHistory({
           })}
         </ul>
 
-        <p className="mt-4 text-xs leading-relaxed text-ink-soft">
+        <p className="mt-4 text-xs leading-relaxed text-ink-muted">
           Riwayat ini hanya tersimpan di browser perangkat Anda dan tidak terhubung ke akun mana
           pun. Menghapus daftar di sini hanya membersihkan tampilan layar Anda, sedangkan link
           pendeknya tetap aktif.

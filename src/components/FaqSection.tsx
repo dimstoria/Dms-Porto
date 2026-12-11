@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {EyebrowPill} from './EyebrowPill.js';
 
 const FAQ_ITEMS = [
   {
@@ -36,29 +37,27 @@ export function FaqSection() {
   }
 
   return (
-    <section id="faq" className="scroll-mt-16 border-t border-border py-14 sm:py-20">
+    <section id="faq" className="scroll-mt-16 border-t border-white/[0.08] py-16 sm:py-24">
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[0.38fr_0.62fr] lg:gap-12">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.14em] text-ink-soft">
-              03 &mdash; PERTANYAAN UMUM
-            </p>
-            <h2 className="mt-3 font-display text-3xl font-medium tracking-tight text-ink sm:text-4xl">
+            <EyebrowPill label="PERTANYAAN UMUM" />
+            <h2 className="mt-5 text-3xl font-semibold tracking-[-0.025em] text-ink sm:text-4xl">
               Pertanyaan Umum
             </h2>
-            <p className="mt-2.5 text-base leading-relaxed text-ink-soft">
+            <p className="mt-3 text-sm leading-relaxed text-ink-soft sm:text-base">
               Jawaban jujur seputar cara kerja, aturan alias, dan penyimpanan data di Ringkas.
             </p>
           </div>
 
-          <div className="divide-y divide-border border-y border-border">
+          <div className="divide-y divide-white/[0.08] overflow-hidden rounded-2xl border border-white/[0.08] bg-surface">
             {FAQ_ITEMS.map((item, index) => {
               const isOpen = openIndex === index;
               const panelId = `faq-panel-${index}`;
               const buttonId = `faq-button-${index}`;
 
               return (
-                <div key={item.question}>
+                <div key={item.question} className="px-5 sm:px-6">
                   <h3>
                     <button
                       id={buttonId}
@@ -66,12 +65,12 @@ export function FaqSection() {
                       aria-expanded={isOpen}
                       aria-controls={panelId}
                       onClick={() => toggleItem(index)}
-                      className="flex w-full cursor-pointer items-start justify-between gap-4 py-5 text-left text-base font-medium text-ink transition-colors hover:text-accent"
+                      className="flex w-full cursor-pointer items-start justify-between gap-4 py-5 text-left text-sm font-medium text-ink transition-colors hover:text-accent sm:text-base"
                     >
                       <span>{item.question}</span>
                       <span
                         aria-hidden="true"
-                        className="mt-0.5 shrink-0 font-mono text-lg leading-none text-ink-soft"
+                        className="mt-0.5 shrink-0 font-mono text-lg leading-none text-accent"
                       >
                         {isOpen ? '−' : '+'}
                       </span>
