@@ -10,7 +10,7 @@ export function Header() {
         <a
           href="#shorten"
           onClick={() => setMobileOpen(false)}
-          className="flex items-center gap-2.5 text-sm font-medium tracking-tight text-white"
+          className="font-display flex items-center gap-2.5 text-base font-semibold tracking-tight text-white"
         >
           <span
             aria-hidden="true"

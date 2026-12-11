@@ -42,7 +42,7 @@ export function FaqSection() {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[0.38fr_0.62fr] lg:gap-12">
           <div>
             <EyebrowPill label="Pertanyaan Umum" className="mb-5 justify-start" />
-            <h2 className="text-3xl font-medium tracking-[-0.025em] text-white sm:text-4xl">
+            <h2 className="font-display text-3xl font-medium tracking-[-0.015em] text-white sm:text-4xl">
               Pertanyaan Umum
             </h2>
             <p className="mt-3 text-xs leading-relaxed text-slate-400 sm:text-sm">

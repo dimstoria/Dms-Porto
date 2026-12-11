@@ -65,7 +65,7 @@ export function LinkHistory({
           <div className="flex items-baseline gap-2.5">
             <h2
               id="riwayat-heading"
-              className="text-lg font-medium tracking-tight text-white sm:text-xl"
+              className="font-display text-xl font-medium tracking-tight text-white sm:text-2xl"
             >
               Riwayat di Perangkat Ini
             </h2>

@@ -89,11 +89,11 @@ function App() {
           <div className="relative z-10 mx-auto max-w-4xl px-5 text-center sm:px-8">
             <EyebrowPill label="rks.biz.id · Pemendek Tautan & QR" className="mb-6" />
 
-            <h1 className="mx-auto max-w-2xl text-4xl font-medium tracking-[-0.03em] text-white sm:text-6xl sm:leading-[1.08]">
+            <h1 className="font-display mx-auto max-w-2xl text-4xl font-medium tracking-[-0.02em] text-white sm:text-6xl sm:leading-[1.08]">
               Tautan panjang.
               <br />
               <span className="text-white">Jadi </span>
-              <span className="text-[#93c5fd]">ringkas.</span>
+              <span className="text-[#93c5fd] italic">ringkas.</span>
             </h1>
 
             <p className="mx-auto mt-5 max-w-lg text-sm leading-relaxed text-slate-300/85 sm:text-base">
@@ -152,7 +152,7 @@ function App() {
           <dl className="grid grid-cols-2 gap-y-10 md:grid-cols-4 md:divide-x md:divide-white/[0.08]">
             {HIGHLIGHTS.map((item) => (
               <div key={item.value} className="px-4 text-left sm:px-8">
-                <dt className="text-3xl font-light tracking-tight text-white sm:text-4xl">
+                <dt className="font-display text-3xl font-light tracking-tight text-white sm:text-4xl">
                   {item.value}
                 </dt>
                 <dd className="mt-2 text-xs text-slate-500">{item.label}</dd>

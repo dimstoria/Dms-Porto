@@ -27,7 +27,7 @@ export function HowItWorks() {
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <EyebrowPill label="Cara Kerja" className="mb-5" />
-          <h2 className="text-3xl font-medium tracking-[-0.025em] text-white sm:text-5xl sm:leading-[1.12]">
+          <h2 className="font-display text-3xl font-medium tracking-[-0.015em] text-white sm:text-5xl sm:leading-[1.12]">
             Tiga langkah cepat.
             <br />
             <span className="text-[#93c5fd]">Siap tempel atau cetak.</span>
@@ -43,7 +43,7 @@ export function HowItWorks() {
               <span className="inline-flex rounded-full border border-sky-400/30 bg-sky-400/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-sky-200">
                 {step.number}
               </span>
-              <h3 className="mt-4 text-base font-medium leading-snug text-white">{step.title}</h3>
+              <h3 className="font-display mt-4 text-lg font-medium leading-snug text-white">{step.title}</h3>
               <p className="mt-2.5 text-xs leading-relaxed text-slate-400 sm:text-sm">
                 {step.description}
               </p>

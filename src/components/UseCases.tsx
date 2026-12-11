@@ -156,7 +156,7 @@ export function UseCases({onSelectAlias}: UseCasesProps) {
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <EyebrowPill label="Contoh Pemakaian" className="mb-5" />
-          <h2 className="text-3xl font-medium tracking-[-0.025em] text-white sm:text-5xl sm:leading-[1.12]">
+          <h2 className="font-display text-3xl font-medium tracking-[-0.015em] text-white sm:text-5xl sm:leading-[1.12]">
             Satu link pendek.
             <br />
             <span className="text-[#93c5fd]">Rapi di semua saluran.</span>
@@ -207,7 +207,7 @@ export function UseCases({onSelectAlias}: UseCasesProps) {
                   <span className="text-[10px] font-medium tracking-[0.16em] text-slate-500 uppercase">
                     {item.category}
                   </span>
-                  <h3 className="mt-2.5 text-lg font-medium leading-snug text-white sm:text-xl">
+                  <h3 className="font-display mt-2.5 text-xl font-medium leading-snug text-white sm:text-2xl">
                     {item.title}
                   </h3>
                   <p className="mt-3 text-xs leading-relaxed text-slate-400 sm:text-sm">
