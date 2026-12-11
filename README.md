@@ -1,7 +1,9 @@
 # Ringkas
 
-A minimal URL shortener, inspired by [T.LY](https://t.ly/links). Paste a long
-URL, get a short link back, and share it anywhere.
+A minimal URL shortener. Paste a long URL, get a short link back, and share
+it anywhere.
+
+Live at [rks.biz.id](https://rks.biz.id).
 
 ## Stack
 
@@ -35,10 +37,10 @@ migration needed.
 ## How it works
 
 - `POST /api/shorten` — body `{ url, customCode? }`, returns
-  `{ code, originalUrl, shortUrl }`. Generates a random 7-character code
+  `{ code, originalUrl, shortUrl }`. Generates a random 5-character code
   unless a valid, unused `customCode` is supplied.
-- Visiting a short link (e.g. `https://your-domain.com/abc1234`) redirects
-  (302) to the original URL and increments its click counter.
+- Visiting a short link (e.g. `https://rks.biz.id/abc12`) redirects (302)
+  to the original URL and increments its click counter.
   - In local dev, this is handled by `server.ts`.
   - On Vercel, `vercel.json` rewrites any single-segment path to
     `api/redirect.ts`, which looks up the code and redirects.
@@ -50,8 +52,8 @@ Vercel > Settings > Environment Variables:
 
 - `DATABASE_URL` — a Postgres connection string (e.g. from Vercel Postgres
   or Neon)
-- `APP_URL` — the canonical URL of your deployment, e.g.
-  `https://your-domain.com`
+- `APP_URL` — the canonical URL of the deployment, e.g.
+  `https://rks.biz.id`
 
 ## Notes
 
