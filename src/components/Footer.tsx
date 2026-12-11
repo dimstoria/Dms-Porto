@@ -1,9 +1,46 @@
 export function Footer() {
+  const year = new Date().getFullYear();
+
   return (
-    <footer className="border-t border-border-soft/70 bg-surface">
-      <div className="mx-auto flex max-w-5xl flex-col items-center gap-2 px-5 py-8 text-center text-sm text-ink-soft sm:flex-row sm:justify-between sm:text-left">
-        <p>&copy; {new Date().getFullYear()} Ringkas. Semua hak dilindungi.</p>
-        <p>Dibuat untuk mempersingkat tautan Anda dengan cepat dan aman.</p>
+    <footer className="border-t border-border bg-bg-subtle/60 py-10">
+      <div className="mx-auto max-w-5xl px-5 sm:px-8">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+          <div className="max-w-lg space-y-2">
+            <p className="text-sm font-medium text-ink">
+              Ringkas (rks.biz.id) adalah pemendek tautan dan pembuat kode QR gratis untuk
+              pemakaian sehari-hari.
+            </p>
+            <p className="text-xs leading-relaxed text-ink-soft">
+              Tanpa pendaftaran akun dan tanpa pelacakan profil pribadi. Riwayat pembuatan tautan
+              hanya disimpan di browser perangkat Anda.
+            </p>
+          </div>
+
+          <nav
+            aria-label="Navigasi footer"
+            className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-medium text-ink-soft"
+          >
+            <a href="#shorten" className="transition-colors hover:text-ink">
+              Buat Link
+            </a>
+            <span aria-hidden="true">&middot;</span>
+            <a href="#cara-kerja" className="transition-colors hover:text-ink">
+              Cara Kerja
+            </a>
+            <span aria-hidden="true">&middot;</span>
+            <a href="#contoh-pakai" className="transition-colors hover:text-ink">
+              Contoh Pakai
+            </a>
+            <span aria-hidden="true">&middot;</span>
+            <a href="#faq" className="transition-colors hover:text-ink">
+              FAQ
+            </a>
+          </nav>
+        </div>
+
+        <p className="mt-8 border-t border-border pt-6 font-mono text-xs text-ink-soft">
+          &copy; {year} Ringkas &middot; rks.biz.id
+        </p>
       </div>
     </footer>
   );

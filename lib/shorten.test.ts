@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {isValidCustomCode, isValidHttpUrl} from './shorten.js';
+import {isValidCustomCode, isValidHttpUrl, isValidShortCode} from './shorten.js';
 
 describe('isValidHttpUrl', () => {
   it('accepts http and https URLs', () => {
@@ -27,5 +27,19 @@ describe('isValidCustomCode', () => {
     expect(isValidCustomCode('has space')).toBe(false);
     expect(isValidCustomCode('has.dot')).toBe(false);
     expect(isValidCustomCode('api')).toBe(false);
+  });
+});
+
+describe('isValidShortCode', () => {
+  it('accepts generated 5-char codes and custom aliases', () => {
+    expect(isValidShortCode('aB3_x')).toBe(true);
+    expect(isValidShortCode('jadwal-acara')).toBe(true);
+  });
+
+  it('rejects invalid or reserved codes for stats lookup', () => {
+    expect(isValidShortCode('')).toBe(false);
+    expect(isValidShortCode('ab')).toBe(false);
+    expect(isValidShortCode('robots.txt')).toBe(false);
+    expect(isValidShortCode('../etc')).toBe(false);
   });
 });

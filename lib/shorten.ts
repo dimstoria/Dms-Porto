@@ -22,8 +22,12 @@ export function isValidHttpUrl(value: string): boolean {
   }
 }
 
-export function isValidCustomCode(code: string): boolean {
+export function isValidShortCode(code: string): boolean {
   return /^[a-zA-Z0-9_-]{3,32}$/.test(code) && !RESERVED_CODES.has(code.toLowerCase());
+}
+
+export function isValidCustomCode(code: string): boolean {
+  return isValidShortCode(code);
 }
 
 function isUniqueViolation(err: unknown): boolean {
@@ -37,14 +41,27 @@ export async function createShortLink(
   if (customCode) {
     if (!isValidCustomCode(customCode)) {
       throw new ShortenError(
-        'Kode custom tidak valid. Gunakan 3-32 huruf, angka, garis bawah, atau strip.',
+        'Alias harus berisi 3-32 karakter berupa huruf, angka, tanda hubung (-), atau garis bawah (_), dan bukan kata sistem.',
         400,
       );
     }
     if (await codeExists(customCode)) {
-      throw new ShortenError('Kode custom sudah dipakai, coba yang lain.', 409);
+      throw new ShortenError(
+        'Alias tersebut sudah dipakai tautan lain. Coba tulis variasi nama yang berbeda.',
+        409,
+      );
     }
-    return insertLink(customCode, originalUrl);
+    try {
+      return await insertLink(customCode, originalUrl);
+    } catch (err) {
+      if (isUniqueViolation(err)) {
+        throw new ShortenError(
+          'Alias tersebut sudah dipakai tautan lain. Coba tulis variasi nama yang berbeda.',
+          409,
+        );
+      }
+      throw err;
+    }
   }
 
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {

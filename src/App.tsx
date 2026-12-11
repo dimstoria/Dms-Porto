@@ -1,44 +1,80 @@
-import {Sparkles} from 'lucide-react';
-import {FeatureGrid} from './components/FeatureGrid.js';
+import {useEffect, useState} from 'react';
+import {FaqSection} from './components/FaqSection.js';
 import {Footer} from './components/Footer.js';
 import {Header} from './components/Header.js';
-import {HeroGraphic} from './components/HeroGraphic.js';
+import {HowItWorks} from './components/HowItWorks.js';
+import {LinkHistory} from './components/LinkHistory.js';
 import {ShortenForm} from './components/ShortenForm.js';
+import {UseCases} from './components/UseCases.js';
+import {
+  loadHistory,
+  removeHistoryItem,
+  saveHistory,
+  updateHistoryClicks,
+  upsertHistoryItem,
+  type HistoryItem,
+} from './lib/history.js';
 
 function App() {
+  const [history, setHistory] = useState<HistoryItem[]>(() => loadHistory());
+
+  useEffect(() => {
+    saveHistory(history);
+  }, [history]);
+
+  function handleLinkCreated(item: HistoryItem) {
+    setHistory((prev) => upsertHistoryItem(prev, item));
+  }
+
+  function handleRemoveHistory(code: string) {
+    setHistory((prev) => removeHistoryItem(prev, code));
+  }
+
+  function handleClearHistory() {
+    setHistory([]);
+  }
+
+  function handleClicksUpdated(code: string, clicks: number) {
+    setHistory((prev) => updateHistoryClicks(prev, code, clicks));
+  }
+
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col bg-bg text-ink">
       <Header />
 
-      <main className="flex flex-1 flex-col">
-        <section className="relative flex flex-1 flex-col items-center overflow-hidden">
-          <div className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-5 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:gap-6">
-            <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
-              <span className="animate-fade-in-up flex items-center gap-1.5 rounded-full border border-brand/20 bg-brand-light px-3.5 py-1.5 text-xs font-semibold tracking-wide text-brand">
-                <Sparkles className="h-3.5 w-3.5" />
-                Gratis &middot; Tanpa Login &middot; Tanpa Ribet
-              </span>
+      <main className="flex-1">
+        <section id="shorten" className="scroll-mt-16 py-12 sm:py-16 lg:py-20">
+          <div className="mx-auto max-w-5xl px-5 sm:px-8">
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-ink-soft">
+              PEMENDEK TAUTAN &middot; RKS.BIZ.ID
+            </p>
 
-              <h1 className="animate-fade-in-up animation-delay-100 mt-5 max-w-xl text-4xl font-bold tracking-tight text-ink sm:text-5xl">
-                Persingkat Tautan Panjang dalam Hitungan Detik
-              </h1>
-              <p className="animate-fade-in-up animation-delay-200 mt-4 max-w-lg text-lg text-ink-soft">
-                Ubah URL panjang jadi short link yang rapi, mudah dibagikan, dan siap dipakai di mana
-                saja.
-              </p>
+            <h1 className="mt-4 max-w-3xl font-display text-4xl font-medium leading-[1.08] tracking-[-0.02em] text-ink sm:text-5xl lg:text-[3.5rem]">
+              Rapikan tautan panjang jadi link pendek yang enak dibaca
+            </h1>
 
-              <div className="animate-fade-in-up animation-delay-200 mt-10 w-full">
-                <ShortenForm />
-              </div>
-            </div>
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-soft sm:text-lg">
+              Tempel alamat web apa saja untuk membuat link rks.biz.id beserta kode QR, gratis dan
+              tanpa perlu daftar akun.
+            </p>
 
-            <div className="hidden lg:block" aria-hidden="true">
-              <HeroGraphic />
-            </div>
+            <ShortenForm
+              onLinkCreated={handleLinkCreated}
+              onClicksUpdated={handleClicksUpdated}
+            />
           </div>
         </section>
 
-        <FeatureGrid />
+        <LinkHistory
+          items={history}
+          onRemove={handleRemoveHistory}
+          onClear={handleClearHistory}
+          onClicksUpdated={handleClicksUpdated}
+        />
+
+        <HowItWorks />
+        <UseCases />
+        <FaqSection />
       </main>
 
       <Footer />

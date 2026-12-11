@@ -20,9 +20,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
   const customCodeRaw = typeof body.customCode === 'string' ? body.customCode.trim() : '';
 
   if (!url || !isValidHttpUrl(url)) {
-    res
-      .status(400)
-      .json({ok: false, error: 'Masukkan URL yang valid (harus diawali http:// atau https://).'});
+    res.status(400).json({
+      ok: false,
+      error: 'Masukkan alamat URL lengkap yang diawali https:// atau http://.',
+    });
     return;
   }
 
@@ -41,6 +42,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       return;
     }
     console.error(err);
-    res.status(500).json({ok: false, error: 'Terjadi kesalahan server.'});
+    res.status(500).json({
+      ok: false,
+      error: 'Belum berhasil membuat link karena kendala koneksi atau server. Silakan coba lagi.',
+    });
   }
 }

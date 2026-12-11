@@ -5,7 +5,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import type {ViteDevServer} from 'vite';
 import {findLinkByCode, incrementClicks} from './lib/db.js';
-import {createShortLink, isValidHttpUrl, ShortenError} from './lib/shorten.js';
+import {createShortLink, isValidHttpUrl, isValidShortCode, ShortenError} from './lib/shorten.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
@@ -46,6 +46,32 @@ async function startServer(): Promise<void> {
     res.json({ok: true, service: 'ringkas'});
   });
 
+  app.get('/api/stats', async (req: Request, res: Response) => {
+    const code = typeof req.query.code === 'string' ? req.query.code.trim() : '';
+    if (!code || !isValidShortCode(code)) {
+      res.status(400).json({ok: false, error: 'Kode tautan tidak valid.'});
+      return;
+    }
+
+    try {
+      const link = await findLinkByCode(code);
+      if (!link) {
+        res.status(404).json({ok: false, error: 'Tautan tidak ditemukan.'});
+        return;
+      }
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(200).json({
+        ok: true,
+        code: link.code,
+        clicks: link.clicks,
+        createdAt: link.createdAt,
+      });
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ok: false, error: 'Gagal memuat statistik tautan.'});
+    }
+  });
+
   app.post('/api/shorten', async (req: Request, res: Response) => {
     const body = (req.body || {}) as {url?: unknown; customCode?: unknown};
     const url = typeof body.url === 'string' ? body.url.trim() : '';
@@ -54,7 +80,7 @@ async function startServer(): Promise<void> {
     if (!url || !isValidHttpUrl(url)) {
       res.status(400).json({
         ok: false,
-        error: 'Masukkan URL yang valid (harus diawali http:// atau https://).',
+        error: 'Masukkan alamat URL lengkap yang diawali https:// atau http://.',
       });
       return;
     }
@@ -74,7 +100,10 @@ async function startServer(): Promise<void> {
         return;
       }
       console.error(err);
-      res.status(500).json({ok: false, error: 'Terjadi kesalahan server.'});
+      res.status(500).json({
+        ok: false,
+        error: 'Belum berhasil membuat link karena kendala koneksi atau server. Silakan coba lagi.',
+      });
     }
   });
 
