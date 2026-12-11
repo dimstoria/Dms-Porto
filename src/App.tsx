@@ -9,7 +9,7 @@ function App() {
     <div className="flex min-h-dvh flex-col">
       <Header />
 
-      <main className="flex-1">
+      <main className="flex flex-1 flex-col justify-center">
         <section className="relative overflow-hidden">
           <div
             aria-hidden="true"
