@@ -16,7 +16,7 @@ export function Header() {
           </a>
           <a
             href="#shorten"
-            className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-dark"
+            className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-bg transition hover:bg-ink/85"
           >
             Persingkat Link
           </a>
