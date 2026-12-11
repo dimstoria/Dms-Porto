@@ -37,8 +37,10 @@ export function ShortenForm() {
   const displayUrl = shortUrl?.replace(/^https?:\/\//, '') ?? null;
 
   async function handleCopy() {
-    if (!displayUrl) return;
-    await navigator.clipboard.writeText(displayUrl);
+    if (!shortUrl) return;
+    // Copy the full URL (with protocol) so pasted links are recognized as
+    // clickable by chat apps like WhatsApp; only the on-page display hides it.
+    await navigator.clipboard.writeText(shortUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
