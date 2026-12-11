@@ -30,9 +30,9 @@ export function FeatureGrid() {
         {FEATURES.map((feature) => (
           <div
             key={feature.title}
-            className="card-shadow rounded-2xl border border-border-soft bg-surface p-5"
+            className="card-shadow group rounded-2xl border border-border-soft bg-surface p-5 transition duration-300 hover:-translate-y-1 hover:border-brand/30"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-light text-brand">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-light to-accent-light text-brand transition group-hover:scale-110">
               <feature.icon className="h-5 w-5" strokeWidth={2.25} />
             </span>
             <h3 className="mt-4 font-semibold text-ink">{feature.title}</h3>
