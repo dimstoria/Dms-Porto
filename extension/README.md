@@ -1,0 +1,78 @@
+# Extension Browser Ringkas
+
+Extension Manifest V3 untuk Chrome dan Microsoft Edge. Sekali dipasang, tautan bisa diringkas langsung dari popup extension atau menu klik kanan, tanpa membuka website Ringkas dulu.
+
+Semua file yang bisa dipakai langsung ada di folder ini (`extension/`). Zip folder ini apa adanya untuk dikirim ke store; `manifest.json` berada di root zip.
+
+## Cara memasang (unpacked, untuk uji lokal)
+
+### Chrome
+
+1. Buka `chrome://extensions`.
+2. Aktifkan **Developer mode** (pengembang) di kanan atas.
+3. Klik **Load unpacked** lalu pilih folder `extension/` ini.
+4. Klik ikon Ringkas di toolbar (sematkan lewat menu puzzle bila perlu).
+
+### Microsoft Edge
+
+1. Buka `edge://extensions`.
+2. Aktifkan **Developer mode** di sidebar kiri.
+3. Klik **Load unpacked** lalu pilih folder `extension/` ini.
+4. Klik ikon Ringkas di toolbar.
+
+Edge menerima manifest Chrome yang sama. Perbedaan yang mungkin muncul saat uji nyata: dukungan `chrome.action.openPopup()` di Edge bisa berbeda versi; bila tidak tersedia, extension memakai fallback membuka website (lihat Batasan).
+
+## Cara memakai
+
+- Klik ikon Ringkas: URL tab aktif yang sedang dibuka (http/https) terisi otomatis. Halaman khusus browser seperti pengaturan tidak bisa dibaca; tempel tautan secara manual.
+- Mau alias sendiri? Centang **Pakai nama alias sendiri**, isi aliasnya, lalu klik **Ringkas**.
+- Hasil tampil tanpa `https://` (mis. `rks.biz.id/abc123`), persis seperti website. Tombol **Salin** menyalin teks tampil itu; tombol kecil **Lengkap** menyalin versi `https://...`; tombol **Buka** membuka tautan penuh.
+- Klik kanan di halaman: **Ringkas halaman ini**. Klik kanan pada link: **Ringkas link ini**. Popup akan terbuka dengan URL tersebut terisi.
+- Riwayat ringkasan terakhir (maksimum 8) tersimpan di perangkat ini, lengkap dengan tombol Salin / Lengkap / Buka / Hapus dan tombol **Bersihkan**.
+
+## Cara membuat zip untuk store
+
+### Chrome Web Store
+
+Zip isi folder `extension/` (jangan zip folder pembungkusnya), lalu unggah di Chrome Web Store Developer Dashboard.
+
+### Edge Add-ons
+
+Zip yang sama bisa diunggah di Microsoft Edge Add-ons (Partner Center). Edge umumnya menerima paket yang sama untuk Chrome; bila dashboard meminta penyesuaian ikon atau izin, ikuti petunjuk dashboard tersebut.
+
+Kode ini belum diterbitkan ke store mana pun; penerbitan adalah langkah terpisah oleh pemilik proyek.
+
+## Izin dan alasannya
+
+| Izin | Alasan |
+| --- | --- |
+| `activeTab` | Membaca URL tab aktif saat popup dibuka atau menu konteks diklik, hanya untuk tab itu dan hanya sesaat. |
+| `storage` | Menyimpan riwayat ringkasan (maks. 8) dan URL pending dari menu konteks, semuanya di storage lokal browser. |
+| `contextMenus` | Menampilkan menu klik kanan "Ringkas halaman ini" dan "Ringkas link ini". |
+| Host `https://rks.biz.id/*` | Satu-satunya tujuan jaringan: memanggil `POST https://rks.biz.id/api/shorten` untuk membuat tautan pendek. |
+
+Tidak ada izin untuk membaca isi semua halaman, tidak ada akses ke data selain URL yang sedang diringkas.
+
+## Pernyataan privasi
+
+- URL yang diringkas dikirim hanya ke `https://rks.biz.id/api/shorten` untuk dibuatkan tautan pendek. Itu satu-satunya permintaan jaringan dari extension.
+- Tidak ada analytics, pelacakan, fingerprinting, atau server pihak ketiga.
+- Riwayat hanya berada di `chrome.storage.local` pada perangkat pengguna; tidak disinkronkan dan tidak dikirim ke mana pun.
+- Extension tidak mengumpulkan data lain: tidak ada nama, email, lokasi, isi halaman, atau riwayat browsing selain URL yang secara sadar diringkas pengguna dari popup/menu konteks.
+
+## Batasan
+
+- Fallback menu konteks: bila browser tidak mengizinkan popup dibuka otomatis dari menu klik kanan, extension membuka tab `https://rks.biz.id/` (URL yang tadi ingin diringkas tidak ikut terbawa ke website; tempel manual di sana). Ini perilaku bawaan keterbatasan API browser, bukan preferensi.
+- Batas laju sama dengan website: 10 permintaan per 10 menit per alamat IP. Dari extension pun akan kena batas yang sama; pesan error dari server ditampilkan apa adanya bila itu terjadi.
+- Alias mengikuti aturan website: 3-32 karakter huruf/angka/tanda hubung/garis bawah, dan tidak boleh memakai kata sistem (`api`, `favicon.ico`, `favicon.svg`, `logo-ringkas-lockup.png`, `robots.txt`, `sitemap.xml`).
+- Popup tidak bisa membaca URL halaman khusus browser (`chrome://`, `edge://`, `about:`, halaman pengaturan). Tempel tautan secara manual untuk kasus seperti itu.
+
+## Tes
+
+`lib.js` berisi fungsi murni bersama (validasi, format tampil/lengkap, builder payload, parsing respons API) dalam format yang bisa diimpor Node. Tesnya:
+
+```bash
+node --test extension/lib.test.mjs
+```
+
+Ikon di `icons/` digambar ulang setara `public/favicon.svg` pada website (ubin gelap membulat dengan huruf R) dalam ukuran PNG 16/32/48/128; bukan hasil konversi otomatis dari SVG.

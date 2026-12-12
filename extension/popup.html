@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ringkas</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="panel">
+      <header>
+        <h1>Ringkas</h1>
+        <p>Ubah tautan panjang jadi rks.biz.id.</p>
+      </header>
+
+      <form id="shortenForm" novalidate>
+        <label for="urlInput">Tautan yang ingin diringkas</label>
+        <input id="urlInput" type="url" inputmode="url" autocomplete="off" placeholder="https://contoh.com/halaman" />
+        <p id="tabNote" class="note" hidden></p>
+
+        <label class="toggle">
+          <input id="useAlias" type="checkbox" />
+          <span>Pakai nama alias sendiri</span>
+        </label>
+
+        <div id="aliasRow" class="alias-row" hidden>
+          <label for="aliasInput">Alias pilihanmu</label>
+          <div class="alias-field">
+            <span aria-hidden="true">rks.biz.id/</span>
+            <input id="aliasInput" type="text" autocomplete="off" maxlength="32" placeholder="promoku" />
+          </div>
+          <p class="note">3-32 karakter: huruf, angka, tanda hubung, atau garis bawah.</p>
+        </div>
+
+        <button id="shortenButton" type="submit">Ringkas</button>
+        <p id="message" class="message" role="alert" hidden></p>
+      </form>
+
+      <section id="resultPanel" class="result" hidden aria-live="polite">
+        <p class="result-label">Tautan pendekmu</p>
+        <p id="resultText" class="result-text"></p>
+        <div class="result-actions">
+          <button id="copyDisplayButton" type="button">Salin</button>
+          <button id="copyFullButton" type="button" class="secondary" title="Salin lengkap dengan https://">Lengkap</button>
+          <button id="openButton" type="button" class="secondary">Buka</button>
+        </div>
+      </section>
+
+      <section class="history">
+        <div class="history-head">
+          <h2>Riwayat di perangkat ini</h2>
+          <button id="clearHistoryButton" type="button" class="ghost">Bersihkan</button>
+        </div>
+        <ul id="historyList"></ul>
+        <p id="historyEmpty" class="note">Belum ada tautan yang diringkas lewat extension ini.</p>
+      </section>
+    </main>
+    <script src="lib.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

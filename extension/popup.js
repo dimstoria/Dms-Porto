@@ -1,0 +1,325 @@
+/* Popup Ringkas: isi dari tab aktif / pending menu konteks, panggil API,
+   tampilkan hasil tanpa https (persis website), simpan riwayat lokal. */
+(function () {
+  'use strict';
+
+  var lib = globalThis.RingkasLib;
+  var HISTORY_KEY = 'historyItems';
+  var PENDING_KEY = 'pendingUrl';
+  var HISTORY_MAX = 8;
+
+  var form = document.getElementById('shortenForm');
+  var urlInput = document.getElementById('urlInput');
+  var tabNote = document.getElementById('tabNote');
+  var useAlias = document.getElementById('useAlias');
+  var aliasRow = document.getElementById('aliasRow');
+  var aliasInput = document.getElementById('aliasInput');
+  var shortenButton = document.getElementById('shortenButton');
+  var message = document.getElementById('message');
+  var resultPanel = document.getElementById('resultPanel');
+  var resultText = document.getElementById('resultText');
+  var copyDisplayButton = document.getElementById('copyDisplayButton');
+  var copyFullButton = document.getElementById('copyFullButton');
+  var openButton = document.getElementById('openButton');
+  var historyList = document.getElementById('historyList');
+  var historyEmpty = document.getElementById('historyEmpty');
+  var clearHistoryButton = document.getElementById('clearHistoryButton');
+
+  var currentResult = null;
+  var toastTimer = null;
+
+  function showMessage(text) {
+    if (!text) {
+      message.hidden = true;
+      message.textContent = '';
+      return;
+    }
+    message.textContent = text;
+    message.hidden = false;
+  }
+
+  function showTransient(text) {
+    showMessage(text);
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      showMessage('');
+    }, 2600);
+  }
+
+  function storageGet(keys) {
+    return new Promise(function (resolve) {
+      try {
+        chrome.storage.local.get(keys, function (items) {
+          void chrome.runtime.lastError;
+          resolve(items || {});
+        });
+      } catch (e) {
+        resolve({});
+      }
+    });
+  }
+
+  function storageSet(values) {
+    return new Promise(function (resolve) {
+      try {
+        chrome.storage.local.set(values, function () {
+          void chrome.runtime.lastError;
+          resolve();
+        });
+      } catch (e) {
+        resolve();
+      }
+    });
+  }
+
+  function storageRemove(key) {
+    return new Promise(function (resolve) {
+      try {
+        chrome.storage.local.remove(key, function () {
+          void chrome.runtime.lastError;
+          resolve();
+        });
+      } catch (e) {
+        resolve();
+      }
+    });
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return text;
+    }
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    try {
+      document.execCommand('copy');
+    } finally {
+      area.remove();
+    }
+    return text;
+  }
+
+  async function handleCopy(text, label) {
+    try {
+      await copyText(text);
+      showTransient('Tersalin: ' + text + label);
+    } catch (e) {
+      showMessage('Tidak bisa menyalin otomatis. Salin manual teksnya ya.');
+    }
+  }
+
+  function openFull(fullUrl) {
+    if (chrome.tabs && chrome.tabs.create) {
+      chrome.tabs.create({ url: fullUrl });
+    } else {
+      window.open(fullUrl, '_blank');
+    }
+  }
+
+  function sanitizeHistory(items) {
+    if (!Array.isArray(items)) return [];
+    return items
+      .filter(function (item) {
+        return item && typeof item.code === 'string' && item.code;
+      })
+      .slice(0, HISTORY_MAX)
+      .map(function (item) {
+        return {
+          code: item.code,
+          shortUrl: item.shortUrl ? lib.formatFull(item.shortUrl) : lib.fullFromCode(item.code),
+          originalUrl: typeof item.originalUrl === 'string' ? item.originalUrl : '',
+          createdAt: typeof item.createdAt === 'string' ? item.createdAt : '',
+        };
+      });
+  }
+
+  async function loadHistory() {
+    var stored = await storageGet(HISTORY_KEY);
+    return sanitizeHistory(stored[HISTORY_KEY]);
+  }
+
+  async function saveHistory(items) {
+    await storageSet({ historyItems: items.slice(0, HISTORY_MAX) });
+  }
+
+  async function addToHistory(result) {
+    var items = await loadHistory();
+    var entry = {
+      code: result.code,
+      shortUrl: result.full,
+      originalUrl: result.originalUrl || urlInput.value.trim(),
+      createdAt: new Date().toISOString(),
+    };
+    var deduped = items.filter(function (item) {
+      return item.code !== entry.code;
+    });
+    var next = [entry].concat(deduped).slice(0, HISTORY_MAX);
+    await saveHistory(next);
+    return next;
+  }
+
+  async function removeFromHistory(code) {
+    var items = await loadHistory();
+    await saveHistory(
+      items.filter(function (item) {
+        return item.code !== code;
+      }),
+    );
+    await renderHistory();
+  }
+
+  function makeButton(label, className, onClick) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = label;
+    if (className) btn.className = className;
+    btn.addEventListener('click', onClick);
+    return btn;
+  }
+
+  async function renderHistory() {
+    var items = await loadHistory();
+    historyList.textContent = '';
+    historyEmpty.hidden = items.length > 0;
+    clearHistoryButton.hidden = items.length === 0;
+
+    items.forEach(function (item) {
+      var display = lib.formatDisplay(item.shortUrl);
+      var full = lib.formatFull(item.shortUrl);
+      var li = document.createElement('li');
+
+      var shortEl = document.createElement('div');
+      shortEl.className = 'item-short';
+      shortEl.textContent = display;
+
+      var actions = document.createElement('div');
+      actions.className = 'item-actions';
+      actions.appendChild(
+        makeButton('Salin', '', function () {
+          handleCopy(display, '');
+        }),
+      );
+      actions.appendChild(
+        makeButton(
+          'Lengkap',
+          'secondary',
+          function () {
+            handleCopy(full, '');
+          },
+        ),
+      );
+      actions.appendChild(
+        makeButton('Buka', 'secondary', function () {
+          openFull(full);
+        }),
+      );
+      actions.appendChild(
+        makeButton('Hapus', 'ghost', function () {
+          removeFromHistory(item.code);
+        }),
+      );
+
+      li.appendChild(shortEl);
+      if (item.originalUrl) {
+        var originalEl = document.createElement('div');
+        originalEl.className = 'item-original';
+        originalEl.textContent = item.originalUrl;
+        li.appendChild(originalEl);
+      }
+      li.appendChild(actions);
+      historyList.appendChild(li);
+    });
+  }
+
+  function showResult(result) {
+    currentResult = result;
+    resultText.textContent = result.display;
+    resultPanel.hidden = false;
+  }
+
+  async function initFromTabOrPending() {
+    var stored = await storageGet(PENDING_KEY);
+    var pending = stored[PENDING_KEY];
+    if (pending && lib.isShortenableUrl(pending)) {
+      urlInput.value = pending;
+      await storageRemove(PENDING_KEY);
+      return;
+    }
+    if (pending) await storageRemove(PENDING_KEY);
+
+    try {
+      var tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+      var active = tabs && tabs[0];
+      if (active && lib.isShortenableUrl(active.url)) {
+        urlInput.value = active.url;
+      } else {
+        tabNote.textContent = 'Tab aktif ini bukan halaman web (mis. halaman pengaturan browser), jadi tidak bisa diringkas otomatis. Tempel tautanmu secara manual ya.';
+        tabNote.hidden = false;
+      }
+    } catch (e) {
+      tabNote.textContent = 'Tidak bisa membaca tab aktif. Tempel tautanmu secara manual ya.';
+      tabNote.hidden = false;
+    }
+  }
+
+  useAlias.addEventListener('change', function () {
+    aliasRow.hidden = !useAlias.checked;
+    if (useAlias.checked) aliasInput.focus();
+  });
+
+  copyDisplayButton.addEventListener('click', function () {
+    if (currentResult) handleCopy(currentResult.display, '');
+  });
+  copyFullButton.addEventListener('click', function () {
+    if (currentResult) handleCopy(currentResult.full, '');
+  });
+  openButton.addEventListener('click', function () {
+    if (currentResult) openFull(currentResult.full);
+  });
+
+  clearHistoryButton.addEventListener('click', async function () {
+    await saveHistory([]);
+    await renderHistory();
+    showTransient('Riwayat dibersihkan.');
+  });
+
+  form.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    showMessage('');
+
+    var alias = useAlias.checked ? aliasInput.value : '';
+    var validationError = lib.validateShortenInput(urlInput.value, alias);
+    if (validationError) {
+      showMessage(validationError);
+      return;
+    }
+
+    shortenButton.disabled = true;
+    shortenButton.textContent = 'Meringkas...';
+    try {
+      var result = await lib.shortenWithFetch(fetch, urlInput.value, alias);
+      if (!result.ok) {
+        showMessage(result.error);
+        return;
+      }
+      showResult(result);
+      await addToHistory(result);
+      await renderHistory();
+    } finally {
+      shortenButton.disabled = false;
+      shortenButton.textContent = 'Ringkas';
+    }
+  });
+
+  (async function init() {
+    await initFromTabOrPending();
+    await renderHistory();
+    urlInput.focus();
+    if (urlInput.value) urlInput.select();
+  })();
+})();
