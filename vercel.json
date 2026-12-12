@@ -1,5 +1,8 @@
 {
   "rewrites": [
     {"source": "/:code", "destination": "/api/redirect?code=:code"}
+  ],
+  "crons": [
+    {"path": "/api/cleanup", "schedule": "0 3 * * *"}
   ]
 }

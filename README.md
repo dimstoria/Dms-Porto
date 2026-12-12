@@ -44,11 +44,13 @@ use — no manual migration needed.
     Responses over the limit are `429` with a `Retry-After` header.
   - IPs are SHA-256 hashed with `node:crypto` before being stored in the
     `rate_limits` table; raw IPs are never persisted.
-  - The table has a `window_start` index. Each instance prunes rows older
-    than `max(24 hours, 2x window)` at most once per hour. Cleanup deletes
-    in batches of at most 500 rows and at most 5,000 rows per run, guarded
-    by a Postgres advisory lock so only one instance cleans at a time; a
-    failed cleanup is logged and never fails the request.
+  - The table has a `window_start` index. Expired rows (older than
+    `max(24 hours, 2x window)`) are pruned by the daily Vercel cron
+    (`GET /api/cleanup`, 03:00 UTC), not on the request path. Cleanup
+    deletes in batches of at most 500 rows and at most 5,000 rows per run,
+    guarded by a Postgres advisory lock so only one instance cleans at a
+    time. The endpoint requires `Authorization: Bearer <CRON_SECRET>`;
+    without the secret configured it answers `503`.
   - In local/self-hosted Express, `TRUST_PROXY_HOPS` states how many
     proxies in front of the server are trusted (default `0`). With the
     default, forwarded headers are ignored and the limiter uses the
@@ -81,6 +83,8 @@ Vercel > Settings > Environment Variables:
   per window (default `10`)
 - `RATE_LIMIT_WINDOW_MINUTES` — optional, rate-limit window in minutes
   (default `10`)
+- `CRON_SECRET` — required in Production so the daily `/api/cleanup`
+  cron is authorized (set a random value; never commit the real one)
 
 ## Notes
 

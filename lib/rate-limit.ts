@@ -1,6 +1,5 @@
 import {createHash} from 'node:crypto';
 import {
-  cleanupExpiredRateLimits,
   incrementRateLimit,
   RATE_LIMIT_CLEANUP_BATCH_SIZE,
   RATE_LIMIT_CLEANUP_MAX_ROWS,
@@ -8,11 +7,8 @@ import {
 
 export const DEFAULT_RATE_LIMIT_MAX = 10;
 export const DEFAULT_RATE_LIMIT_WINDOW_MINUTES = 10;
-export const RATE_LIMIT_CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
 export const RATE_LIMIT_MIN_ROW_AGE_SECONDS = 24 * 60 * 60;
 export {RATE_LIMIT_CLEANUP_BATCH_SIZE, RATE_LIMIT_CLEANUP_MAX_ROWS};
-
-let lastCleanupAt = 0;
 
 export type HeaderBag = Record<string, string | string[] | undefined>;
 
@@ -169,23 +165,6 @@ export function rateLimitCleanupAgeSeconds(windowSeconds: number): number {
   return Math.max(RATE_LIMIT_MIN_ROW_AGE_SECONDS, windowSeconds * 2);
 }
 
-async function maybeCleanupRateLimits(windowSeconds: number): Promise<void> {
-  const now = Date.now();
-  if (now - lastCleanupAt < RATE_LIMIT_CLEANUP_INTERVAL_MS) return;
-
-  // Set the timestamp before awaiting so concurrent requests on this
-  // instance do not start the same cleanup several times.
-  lastCleanupAt = now;
-  try {
-    await cleanupExpiredRateLimits(rateLimitCleanupAgeSeconds(windowSeconds), {
-      batchSize: RATE_LIMIT_CLEANUP_BATCH_SIZE,
-      maxRows: RATE_LIMIT_CLEANUP_MAX_ROWS,
-    });
-  } catch (err) {
-    console.error('Rate limit cleanup failed:', err);
-  }
-}
-
 export async function checkRateLimit(
   headers: HeaderBag,
   env: NodeJS.ProcessEnv = process.env,
@@ -195,6 +174,5 @@ export async function checkRateLimit(
   const ip = clientIp?.trim() ? clientIp : getClientIp(headers);
   const clientKey = hashClientKey(ip);
   const record = await incrementRateLimit(clientKey, config.windowSeconds);
-  await maybeCleanupRateLimits(config.windowSeconds);
   return evaluateRateLimit(record.count, record.windowStart, config.windowSeconds, config.max);
 }
