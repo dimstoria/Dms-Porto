@@ -1,5 +1,7 @@
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, vi} from 'vitest';
 import {
+  copyDisplayShortUrl,
+  copyFullShortUrl,
   formatDisplayShortUrl,
   formatFullShortUrl,
   formatRelativeTimeId,
@@ -7,6 +9,48 @@ import {
   resolveShortUrl,
   validateShortenInput,
 } from './links.js';
+
+describe('clipboard copy behaviour (WYSIWYG)', () => {
+  function fakeClipboard() {
+    return {writeText: vi.fn().mockResolvedValue(undefined)};
+  }
+
+  it('main copy writes exactly the displayed text without https://', async () => {
+    const clipboard = fakeClipboard();
+    const fullUrl = 'https://rks.biz.id/abc12';
+
+    const copied = await copyDisplayShortUrl(fullUrl, clipboard);
+
+    expect(clipboard.writeText).toHaveBeenCalledWith('rks.biz.id/abc12');
+    expect(copied).toBe('rks.biz.id/abc12');
+    expect(copied).toBe(formatDisplayShortUrl(fullUrl));
+    expect(copied.startsWith('https://')).toBe(false);
+    expect(copied.startsWith('http://')).toBe(false);
+  });
+
+  it('secondary full copy writes the complete https:// URL', async () => {
+    const clipboard = fakeClipboard();
+
+    const copied = await copyFullShortUrl('https://rks.biz.id/abc12', clipboard);
+
+    expect(clipboard.writeText).toHaveBeenCalledWith('https://rks.biz.id/abc12');
+    expect(copied).toBe('https://rks.biz.id/abc12');
+  });
+
+  it('QR/open targets stay on the full https:// URL', () => {
+    expect(formatFullShortUrl('rks.biz.id/abc12')).toBe('https://rks.biz.id/abc12');
+    expect(formatFullShortUrl('https://ringkas.example/abc12')).toBe(
+      'https://ringkas.example/abc12',
+    );
+  });
+
+  it('propagates clipboard failures to the caller', async () => {
+    const clipboard = {writeText: vi.fn().mockRejectedValue(new Error('denied'))};
+    await expect(copyDisplayShortUrl('https://rks.biz.id/abc12', clipboard)).rejects.toThrow(
+      'denied',
+    );
+  });
+});
 
 describe('short URL formatting', () => {
   it('strips the protocol for display and keeps a full URL for copy/open', () => {

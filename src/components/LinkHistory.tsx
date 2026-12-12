@@ -3,6 +3,8 @@ import {useState} from 'react';
 import {fetchLinkStats} from '../lib/api.js';
 import type {HistoryItem} from '../lib/history.js';
 import {
+  copyDisplayShortUrl,
+  copyFullShortUrl,
   formatDisplayShortUrl,
   formatFullShortUrl,
   formatRelativeTimeId,
@@ -27,18 +29,37 @@ export function LinkHistory({
   onNotify,
 }: LinkHistoryProps) {
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
+  const [copiedFullCode, setCopiedFullCode] = useState<string | null>(null);
   const [refreshingCode, setRefreshingCode] = useState<string | null>(null);
 
   if (items.length === 0) return null;
 
   async function handleCopy(item: HistoryItem) {
-    const fullUrl = formatFullShortUrl(resolveShortUrl(item.code, item.shortUrl));
     try {
-      await navigator.clipboard.writeText(fullUrl);
+      const textToCopy = await copyDisplayShortUrl(
+        resolveShortUrl(item.code, item.shortUrl),
+        navigator.clipboard,
+      );
       setCopiedCode(item.code);
-      onNotify?.(`Tersalin: ${fullUrl}`);
+      onNotify?.(`Tersalin: ${textToCopy}`);
       window.setTimeout(() => {
         setCopiedCode((prev) => (prev === item.code ? null : prev));
+      }, 2000);
+    } catch {
+      // Ignore clipboard permission errors.
+    }
+  }
+
+  async function handleCopyFull(item: HistoryItem) {
+    try {
+      const textToCopy = await copyFullShortUrl(
+        resolveShortUrl(item.code, item.shortUrl),
+        navigator.clipboard,
+      );
+      setCopiedFullCode(item.code);
+      onNotify?.(`Tersalin: ${textToCopy}`);
+      window.setTimeout(() => {
+        setCopiedFullCode((prev) => (prev === item.code ? null : prev));
       }, 2000);
     } catch {
       // Ignore clipboard permission errors.
@@ -97,6 +118,7 @@ export function LinkHistory({
             const fullUrl = formatFullShortUrl(resolveShortUrl(item.code, item.shortUrl));
             const displayUrl = formatDisplayShortUrl(fullUrl);
             const isCopied = copiedCode === item.code;
+            const isCopiedFull = copiedFullCode === item.code;
             const isRefreshing = refreshingCode === item.code;
             const timeLabel = formatRelativeTimeId(item.createdAt);
 
@@ -153,6 +175,21 @@ export function LinkHistory({
                       <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                     )}
                     <span aria-live="polite">{isCopied ? 'Tersalin' : 'Salin'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyFull(item)}
+                    aria-label={`Salin link lengkap ${displayUrl}`}
+                    title="Salin link lengkap dengan https://"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[11px] font-medium text-slate-400 transition-colors hover:border-sky-300/30 hover:bg-white/[0.08] hover:text-white"
+                  >
+                    {isCopiedFull ? (
+                      <Check className="h-3 w-3 text-success" aria-hidden="true" />
+                    ) : (
+                      <Copy className="h-3 w-3" aria-hidden="true" />
+                    )}
+                    <span aria-live="polite">{isCopiedFull ? 'Tersalin' : 'Lengkap'}</span>
                   </button>
 
                   <button
