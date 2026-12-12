@@ -108,6 +108,8 @@ describe('generateQrDataUrl', () => {
       255, 255, 255, 255,
       24, 22, 19, 255,
       255, 255, 255, 255,
+      250, 250, 250, 255,
+      240, 240, 240, 255,
     ]);
     const {ctx} = installFakeCanvas(pixels);
 
@@ -116,10 +118,15 @@ describe('generateQrDataUrl', () => {
     });
 
     expect(result).toBe('data:image/png;base64,composite');
+    expect(ctx.imageSmoothingEnabled).toBe(false);
     expect(ctx.putImageData).toHaveBeenCalledTimes(1);
     expect(pixels[3]).toBe(0);
     expect(pixels[7]).toBe(255);
     expect(pixels[11]).toBe(0);
+    // Near-white anti-alias fringe (250) is cleared; a clearly darker
+    // pixel (240) is left untouched.
+    expect(pixels[15]).toBe(0);
+    expect(pixels[19]).toBe(255);
   });
 
   it('draws the center logo at about a quarter width with transparent clearing', async () => {
@@ -141,6 +148,59 @@ describe('generateQrDataUrl', () => {
     expect(logoCall[0]).toBeInstanceOf(FakeImage);
     expect((logoCall[0] as FakeImage).src).toContain('favicon.svg');
     expect(logoCall.slice(1)).toEqual([88, 88, 49, 49]);
+  });
+
+  it('fills the logo patch with the light preset color when not transparent', async () => {
+    const pixels = new Uint8ClampedArray([255, 255, 255, 255]);
+    const {ctx} = installFakeCanvas(pixels);
+
+    await generateQrDataUrl('https://rks.biz.id/abc12', 224, {withLogo: true});
+
+    expect(ctx.imageSmoothingEnabled).toBe(false);
+    expect(ctx.fillStyle).toBe('#FFFFFF');
+    expect(ctx.fill).toHaveBeenCalledTimes(1);
+    expect(ctx.clearRect).not.toHaveBeenCalled();
+    expect(ctx.drawImage).toHaveBeenCalledTimes(2);
+  });
+
+  it('still produces a QR without the logo when the logo image fails to load', async () => {
+    vi.resetModules();
+    qrcode.toDataURL.mockReset();
+    qrcode.toDataURL.mockResolvedValue('data:image/png;base64,abc');
+
+    class FailingImage {
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      private currentSrc = '';
+
+      set src(value: string) {
+        this.currentSrc = value;
+        queueMicrotask(() => {
+          if (value.includes('favicon')) this.onerror?.();
+          else this.onload?.();
+        });
+      }
+
+      get src(): string {
+        return this.currentSrc;
+      }
+    }
+
+    const pixels = new Uint8ClampedArray([255, 255, 255, 255]);
+    const {ctx} = installFakeCanvas(pixels);
+    vi.stubGlobal('Image', FailingImage);
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    const fresh = await import('./qr.js');
+    const result = await fresh.generateQrDataUrl('https://rks.biz.id/abc12', 224, {
+      withLogo: true,
+    });
+
+    expect(result).toBe('data:image/png;base64,composite');
+    // Only the base QR is drawn; no logo drawImage call happens.
+    expect(ctx.drawImage).toHaveBeenCalledTimes(1);
+    expect(ctx.fill).not.toHaveBeenCalled();
+    expect(errorSpy).toHaveBeenCalled();
   });
 });
 

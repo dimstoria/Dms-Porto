@@ -64,15 +64,29 @@ async function compositeQr(
     const imageData = ctx.getImageData(0, 0, width, width);
     const pixels = imageData.data;
     for (let i = 0; i < pixels.length; i += 4) {
-      if (pixels[i] === lightR && pixels[i + 1] === lightG && pixels[i + 2] === lightB) {
+      // Exact light pixels become transparent; near-white anti-alias
+      // fringe within 7 levels of the light color is cleared as well.
+      if (
+        Math.abs(pixels[i] - lightR) <= 7 &&
+        Math.abs(pixels[i + 1] - lightG) <= 7 &&
+        Math.abs(pixels[i + 2] - lightB) <= 7
+      ) {
         pixels[i + 3] = 0;
       }
     }
     ctx.putImageData(imageData, 0, 0);
   }
 
+  let logo: HTMLImageElement | null = null;
   if (options.withLogo) {
-    const logo = await loadLogoImage();
+    try {
+      logo = await loadLogoImage();
+    } catch (err) {
+      console.error('Logo QR gagal dimuat; QR dibuat tanpa logo:', err);
+    }
+  }
+
+  if (logo) {
     const logoSize = Math.round(width * 0.22);
     const padding = Math.max(4, Math.round(width * 0.03));
     const patchSize = logoSize + padding * 2;

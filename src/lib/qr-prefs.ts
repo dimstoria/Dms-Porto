@@ -72,7 +72,12 @@ type StorageReader = Pick<Storage, 'getItem'>;
 type StorageWriter = Pick<Storage, 'setItem'>;
 
 function defaultStorage(): Storage | undefined {
-  return typeof window !== 'undefined' ? window.localStorage : undefined;
+  try {
+    return typeof window !== 'undefined' ? window.localStorage : undefined;
+  } catch {
+    // Accessing localStorage itself can throw (blocked storage / sandbox).
+    return undefined;
+  }
 }
 
 export function loadQrPreferences(storage: StorageReader | undefined = defaultStorage()): QrPreferences {

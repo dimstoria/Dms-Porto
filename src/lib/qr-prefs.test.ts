@@ -1,4 +1,4 @@
-import {describe, expect, it} from 'vitest';
+import {afterEach, describe, expect, it, vi} from 'vitest';
 import {
   DEFAULT_QR_PREFERENCES,
   getQrPreset,
@@ -94,5 +94,49 @@ describe('loadQrPreferences / saveQrPreferences', () => {
     expect(loadQrPreferences(memoryStorage())).toEqual(DEFAULT_QR_PREFERENCES);
     expect(loadQrPreferences(memoryStorage('{broken'))).toEqual(DEFAULT_QR_PREFERENCES);
     expect(loadQrPreferences(undefined)).toEqual(DEFAULT_QR_PREFERENCES);
+  });
+
+  it('returns defaults and does not throw when getItem throws', () => {
+    const throwingStorage = {
+      getItem: () => {
+        throw new Error('SecurityError');
+      },
+    };
+    expect(loadQrPreferences(throwingStorage)).toEqual(DEFAULT_QR_PREFERENCES);
+  });
+
+  it('does not throw when setItem throws', () => {
+    const throwingStorage = {
+      setItem: () => {
+        throw new Error('SecurityError');
+      },
+    };
+    expect(() =>
+      saveQrPreferences(
+        {preset: 'biru', transparent: true, withLogo: false, size: 512},
+        throwingStorage,
+      ),
+    ).not.toThrow();
+  });
+});
+
+describe('throwing localStorage getter', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('load returns defaults and save does not throw when window.localStorage throws', () => {
+    const throwingWindow: Record<string, unknown> = {};
+    Object.defineProperty(throwingWindow, 'localStorage', {
+      get() {
+        throw new Error('SecurityError: access denied');
+      },
+    });
+    vi.stubGlobal('window', throwingWindow);
+
+    expect(loadQrPreferences()).toEqual(DEFAULT_QR_PREFERENCES);
+    expect(() =>
+      saveQrPreferences({preset: 'biru', transparent: true, withLogo: true, size: 2048}),
+    ).not.toThrow();
   });
 });
