@@ -26,6 +26,8 @@ describe('isValidCustomCode', () => {
     expect(isValidCustomCode('a'.repeat(33))).toBe(false);
     expect(isValidCustomCode('has space')).toBe(false);
     expect(isValidCustomCode('has.dot')).toBe(false);
+    expect(isValidCustomCode('favicon.svg')).toBe(false);
+    expect(isValidCustomCode('logo-ringkas-lockup.png')).toBe(false);
     expect(isValidCustomCode('api')).toBe(false);
   });
 });

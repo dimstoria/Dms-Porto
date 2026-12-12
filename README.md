@@ -23,8 +23,8 @@ cp .env.example .env
 npm run dev
 ```
 
-The `links` table is created automatically on first use — no manual
-migration needed.
+The `links` and `rate_limits` tables are created automatically on first
+use — no manual migration needed.
 
 ## Scripts
 
@@ -39,8 +39,18 @@ migration needed.
 - `POST /api/shorten` — body `{ url, customCode? }`, returns
   `{ code, originalUrl, shortUrl }`. Generates a random 5-character code
   unless a valid, unused `customCode` is supplied.
+  - Rate limited per client IP: 10 requests per 10 minutes by default.
+    Override with `RATE_LIMIT_MAX` and `RATE_LIMIT_WINDOW_MINUTES`.
+    Responses over the limit are `429` with a `Retry-After` header.
+  - IPs are SHA-256 hashed with `node:crypto` before being stored in the
+    `rate_limits` table; raw IPs are never persisted.
+  - If the limiter query fails, the API answers `500` instead of silently
+    allowing the request.
 - Visiting a short link (e.g. `https://rks.biz.id/abc12`) redirects (302)
   to the original URL and increments its click counter.
+  - The click update is awaited before the redirect, but a failed update
+    is logged and never blocks the redirect.
+  - A failed database lookup returns a clean `500` without internal details.
   - In local dev, this is handled by `server.ts`.
   - On Vercel, `vercel.json` rewrites any single-segment path to
     `api/redirect.ts`, which looks up the code and redirects.
@@ -54,6 +64,10 @@ Vercel > Settings > Environment Variables:
   or Neon)
 - `APP_URL` — the canonical URL of the deployment, e.g.
   `https://rks.biz.id`
+- `RATE_LIMIT_MAX` — optional, max `POST /api/shorten` requests per IP
+  per window (default `10`)
+- `RATE_LIMIT_WINDOW_MINUTES` — optional, rate-limit window in minutes
+  (default `10`)
 
 ## Notes
 

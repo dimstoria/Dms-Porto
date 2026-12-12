@@ -17,7 +17,7 @@ import {
 } from './lib/history.js';
 
 const HIGHLIGHTS = [
-  {value: '5 kar', label: 'kode acak instan'},
+  {value: '5 karakter', label: 'kode acak instan'},
   {value: '3–32', label: 'karakter alias bebas'},
   {value: 'PNG', label: 'unduh QR siap cetak'},
   {value: 'Rp0', label: 'gratis tanpa login'},

@@ -6,6 +6,8 @@ export interface HistoryItem {
   originalUrl: string;
   createdAt: string;
   clicks?: number;
+  /** Short URL returned by the API. Older items have none and fall back to the current origin. */
+  shortUrl?: string;
 }
 
 function isValidHistoryItem(value: unknown): value is HistoryItem {
@@ -17,7 +19,9 @@ function isValidHistoryItem(value: unknown): value is HistoryItem {
     typeof candidate.originalUrl === 'string' &&
     candidate.originalUrl.length > 0 &&
     typeof candidate.createdAt === 'string' &&
-    (candidate.clicks === undefined || typeof candidate.clicks === 'number')
+    (candidate.clicks === undefined || typeof candidate.clicks === 'number') &&
+    (candidate.shortUrl === undefined ||
+      (typeof candidate.shortUrl === 'string' && candidate.shortUrl.length > 0))
   );
 }
 

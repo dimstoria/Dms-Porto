@@ -1,23 +1,54 @@
 export const PUBLIC_DOMAIN = 'rks.biz.id';
+export const DEFAULT_PUBLIC_ORIGIN = `https://${PUBLIC_DOMAIN}`;
 
-const RESERVED_CODES = new Set(['api', 'favicon.ico', 'robots.txt', 'sitemap.xml']);
+const RESERVED_CODES = new Set([
+  'api',
+  'favicon.ico',
+  'favicon.svg',
+  'logo-ringkas-lockup.png',
+  'robots.txt',
+  'sitemap.xml',
+]);
 const CODE_PATTERN = /^[a-zA-Z0-9_-]{3,32}$/;
 
-export function formatDisplayShortUrl(code: string): string {
-  return `${PUBLIC_DOMAIN}/${code}`;
-}
-
-export function formatFullShortUrl(code: string): string {
-  return `https://${PUBLIC_DOMAIN}/${code}`;
-}
-
-export function isValidClientUrl(value: string): boolean {
+function isHttpUrl(value: string): boolean {
   try {
     const parsed = new URL(value);
     return parsed.protocol === 'http:' || parsed.protocol === 'https:';
   } catch {
     return false;
   }
+}
+
+export function getCurrentOrigin(): string {
+  if (typeof window !== 'undefined' && window.location?.origin) {
+    return window.location.origin.replace(/\/+$/, '');
+  }
+  return DEFAULT_PUBLIC_ORIGIN;
+}
+
+export function resolveShortUrl(
+  code: string,
+  shortUrl?: string | null,
+  origin: string = getCurrentOrigin(),
+): string {
+  const candidate = shortUrl?.trim();
+  if (candidate && isHttpUrl(candidate)) {
+    return candidate.replace(/\/+$/, '');
+  }
+  return `${origin.replace(/\/+$/, '')}/${code}`;
+}
+
+export function formatDisplayShortUrl(shortUrl: string): string {
+  return shortUrl.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+}
+
+export function formatFullShortUrl(shortUrl: string): string {
+  return /^https?:\/\//i.test(shortUrl) ? shortUrl : `https://${shortUrl}`;
+}
+
+export function isValidClientUrl(value: string): boolean {
+  return isHttpUrl(value);
 }
 
 export function isValidClientAlias(code: string): boolean {

@@ -19,6 +19,7 @@ import {
   formatFullShortUrl,
   isValidClientAlias,
   isValidClientUrl,
+  resolveShortUrl,
   validateShortenInput,
 } from '../lib/links.js';
 import {downloadQrPng, generateQrDataUrl} from '../lib/qr.js';
@@ -38,6 +39,7 @@ interface ShortenFormProps {
 interface CreatedLink {
   code: string;
   originalUrl: string;
+  shortUrl: string;
   clicks: number | null;
 }
 
@@ -76,7 +78,7 @@ export function ShortenForm({
     }
 
     let cancelled = false;
-    void generateQrDataUrl(result.code)
+    void generateQrDataUrl(resolveShortUrl(result.code, result.shortUrl))
       .then((dataUrl) => {
         if (!cancelled) setQrDataUrl(dataUrl);
       })
@@ -87,7 +89,7 @@ export function ShortenForm({
     return () => {
       cancelled = true;
     };
-  }, [result?.code]);
+  }, [result?.code, result?.shortUrl]);
 
   const detectedDomain = (() => {
     const trimmed = url.trim();
@@ -162,12 +164,14 @@ export function ShortenForm({
       const nextResult: CreatedLink = {
         code: created.code,
         originalUrl: created.originalUrl,
+        shortUrl: created.shortUrl,
         clicks: 0,
       };
       setResult(nextResult);
       onLinkCreated({
         code: created.code,
         originalUrl: created.originalUrl,
+        shortUrl: created.shortUrl,
         createdAt: new Date().toISOString(),
         clicks: 0,
       });
@@ -185,7 +189,7 @@ export function ShortenForm({
 
   async function handleCopy() {
     if (!result) return;
-    const textToCopy = formatDisplayShortUrl(result.code);
+    const textToCopy = formatFullShortUrl(resolveShortUrl(result.code, result.shortUrl));
     try {
       await navigator.clipboard.writeText(textToCopy);
       setCopied(true);
@@ -200,7 +204,8 @@ export function ShortenForm({
     if (!result || downloadingQr) return;
     setDownloadingQr(true);
     try {
-      await downloadQrPng(result.code);
+      const fullUrl = formatFullShortUrl(resolveShortUrl(result.code, result.shortUrl));
+      await downloadQrPng(fullUrl, result.code);
       onNotify?.(`Mengunduh qr-rks-${result.code}.png`);
     } catch {
       onNotify?.('QR belum berhasil diunduh. Coba lagi.');
@@ -209,8 +214,9 @@ export function ShortenForm({
     }
   }
 
-  const displayShortUrl = result ? formatDisplayShortUrl(result.code) : '';
-  const fullShortUrl = result ? formatFullShortUrl(result.code) : '';
+  const resolvedShortUrl = result ? resolveShortUrl(result.code, result.shortUrl) : '';
+  const displayShortUrl = resolvedShortUrl ? formatDisplayShortUrl(resolvedShortUrl) : '';
+  const fullShortUrl = resolvedShortUrl ? formatFullShortUrl(resolvedShortUrl) : '';
 
   return (
     <div className="mx-auto mt-8 w-full max-w-xl text-left">

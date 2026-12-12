@@ -29,6 +29,11 @@ function ensureSchema(): Promise<void> {
           original_url TEXT NOT NULL,
           clicks INTEGER NOT NULL DEFAULT 0,
           created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+        );
+        CREATE TABLE IF NOT EXISTS rate_limits (
+          client_key TEXT PRIMARY KEY,
+          window_start TIMESTAMPTZ NOT NULL DEFAULT now(),
+          count INTEGER NOT NULL DEFAULT 0
         )`,
       )
       .then(() => undefined)
@@ -86,4 +91,43 @@ export async function findLinkByCode(code: string): Promise<LinkRecord | null> {
 
 export async function incrementClicks(code: string): Promise<void> {
   await getPool().query('UPDATE links SET clicks = clicks + 1 WHERE code = $1', [code]);
+}
+
+export interface RateLimitRecord {
+  count: number;
+  windowStart: Date;
+}
+
+interface RateLimitRow extends QueryResultRow {
+  count: number;
+  window_start: Date | string;
+}
+
+export async function incrementRateLimit(
+  clientKey: string,
+  windowSeconds: number,
+): Promise<RateLimitRecord> {
+  await ensureSchema();
+  const result = await getPool().query<RateLimitRow>(
+    `INSERT INTO rate_limits (client_key, window_start, count)
+     VALUES ($1, now(), 1)
+     ON CONFLICT (client_key) DO UPDATE SET
+       count = CASE
+         WHEN rate_limits.window_start <= now() - ($2::double precision * interval '1 second')
+           THEN 1
+         ELSE rate_limits.count + 1
+       END,
+       window_start = CASE
+         WHEN rate_limits.window_start <= now() - ($2::double precision * interval '1 second')
+           THEN now()
+         ELSE rate_limits.window_start
+       END
+     RETURNING count, window_start`,
+    [clientKey, windowSeconds],
+  );
+  const row = result.rows[0];
+  return {
+    count: row.count,
+    windowStart: row.window_start instanceof Date ? row.window_start : new Date(row.window_start),
+  };
 }
