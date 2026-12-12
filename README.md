@@ -44,6 +44,11 @@ use — no manual migration needed.
     Responses over the limit are `429` with a `Retry-After` header.
   - IPs are SHA-256 hashed with `node:crypto` before being stored in the
     `rate_limits` table; raw IPs are never persisted.
+  - The table has a `window_start` index. Each instance prunes rows older
+    than `max(24 hours, 2x window)` at most once per hour; a failed cleanup
+    is logged and never fails the request.
+  - In local Express, the limiter uses `req.ip` (which follows the
+    `trust proxy` setting) instead of trusting a client-supplied header.
   - If the limiter query fails, the API answers `500` instead of silently
     allowing the request.
 - Visiting a short link (e.g. `https://rks.biz.id/abc12`) redirects (302)

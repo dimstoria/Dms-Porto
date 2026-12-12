@@ -34,7 +34,9 @@ function ensureSchema(): Promise<void> {
           client_key TEXT PRIMARY KEY,
           window_start TIMESTAMPTZ NOT NULL DEFAULT now(),
           count INTEGER NOT NULL DEFAULT 0
-        )`,
+        );
+        CREATE INDEX IF NOT EXISTS rate_limits_window_start_idx
+          ON rate_limits (window_start)`,
       )
       .then(() => undefined)
       .catch((err) => {
@@ -130,4 +132,14 @@ export async function incrementRateLimit(
     count: row.count,
     windowStart: row.window_start instanceof Date ? row.window_start : new Date(row.window_start),
   };
+}
+
+export async function deleteExpiredRateLimits(olderThanSeconds: number): Promise<number> {
+  await ensureSchema();
+  const result = await getPool().query(
+    `DELETE FROM rate_limits
+     WHERE window_start < now() - ($1::double precision * interval '1 second')`,
+    [olderThanSeconds],
+  );
+  return result.rowCount ?? 0;
 }

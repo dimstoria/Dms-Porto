@@ -2,6 +2,7 @@ import {beforeEach, describe, expect, it, vi} from 'vitest';
 
 const db = vi.hoisted(() => ({
   incrementRateLimit: vi.fn(),
+  deleteExpiredRateLimits: vi.fn(),
 }));
 
 vi.mock('./db.js', () => db);
@@ -25,6 +26,12 @@ describe('normalizeIp', () => {
   it('unwraps bracketed IPv6 and lowercases it', () => {
     expect(normalizeIp('[2001:DB8::1]')).toBe('2001:db8::1');
     expect(normalizeIp('[2001:DB8::1]:443')).toBe('2001:db8::1');
+  });
+
+  it('unmaps IPv4-mapped IPv6 addresses', () => {
+    expect(normalizeIp('::ffff:127.0.0.1')).toBe('127.0.0.1');
+    expect(normalizeIp('[::FFFF:203.0.113.7]:443')).toBe('203.0.113.7');
+    expect(normalizeIp('::ffff:203.0.113.7')).toBe('203.0.113.7');
   });
 
   it('falls back to unknown for empty values', () => {
@@ -66,6 +73,10 @@ describe('getRateLimitConfig', () => {
     expect(
       getRateLimitConfig({RATE_LIMIT_MAX: '0', RATE_LIMIT_WINDOW_MINUTES: 'abc'}),
     ).toEqual({max: 10, windowSeconds: 600});
+  });
+
+  it('clamps a fractional max of 0.5 up to one request instead of zero', () => {
+    expect(getRateLimitConfig({RATE_LIMIT_MAX: '0.5'})).toEqual({max: 1, windowSeconds: 600});
   });
 });
 
@@ -109,6 +120,8 @@ describe('rateLimitMessage', () => {
 describe('checkRateLimit', () => {
   beforeEach(() => {
     db.incrementRateLimit.mockReset();
+    db.deleteExpiredRateLimits.mockReset();
+    db.deleteExpiredRateLimits.mockResolvedValue(0);
   });
 
   it('stores only a hashed IP and applies the configured limit', async () => {
@@ -128,6 +141,22 @@ describe('checkRateLimit', () => {
     expect(windowSeconds).toBe(60);
     expect(decision.allowed).toBe(true);
     expect(decision.remaining).toBe(2);
+    expect(db.deleteExpiredRateLimits).toHaveBeenCalledWith(86_400);
+  });
+
+  it('prefers an explicit client IP from the local Express server', async () => {
+    db.incrementRateLimit.mockResolvedValue({
+      count: 1,
+      windowStart: new Date('2026-12-12T10:00:00.000Z'),
+    });
+
+    await checkRateLimit(
+      {'x-forwarded-for': '203.0.113.99'},
+      {},
+      '::ffff:198.51.100.7',
+    );
+
+    expect(db.incrementRateLimit.mock.calls[0][0]).toBe(hashClientKey('198.51.100.7'));
   });
 
   it('propagates database errors so the caller can answer with a server error', async () => {

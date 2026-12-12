@@ -15,6 +15,7 @@ import {
   upsertHistoryItem,
   type HistoryItem,
 } from './lib/history.js';
+import {formatDisplayShortUrl, getCurrentOrigin} from './lib/links.js';
 
 const HIGHLIGHTS = [
   {value: '5 karakter', label: 'kode acak instan'},
@@ -116,7 +117,8 @@ function App() {
 
   function handleSelectAlias(alias: string) {
     setPrefillAlias({value: alias, nonce: Date.now()});
-    showToast(`Alias rks.biz.id/${alias} siap dicoba — tempel URL tujuanmu.`);
+    const displayOrigin = formatDisplayShortUrl(getCurrentOrigin());
+    showToast(`Alias ${displayOrigin}/${alias} siap dicoba — tempel URL tujuanmu.`);
     const heroEl = document.getElementById('shorten');
     heroEl?.scrollIntoView({behavior: 'smooth', block: 'start'});
   }

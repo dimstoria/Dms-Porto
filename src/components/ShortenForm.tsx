@@ -17,6 +17,7 @@ import type {HistoryItem} from '../lib/history.js';
 import {
   formatDisplayShortUrl,
   formatFullShortUrl,
+  getCurrentOrigin,
   isValidClientAlias,
   isValidClientUrl,
   resolveShortUrl,
@@ -103,6 +104,7 @@ export function ShortenForm({
 
   const aliasValue = customCode.trim();
   const aliasIsValid = aliasValue.length > 0 && isValidClientAlias(aliasValue);
+  const displayOrigin = formatDisplayShortUrl(getCurrentOrigin());
 
   function handlePillPointerMove(event: PointerEvent<HTMLDivElement>) {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -310,7 +312,7 @@ export function ShortenForm({
                 <div className="rks-glass-chip rounded-2xl p-2">
                   <div className="rks-alias-shell flex items-center overflow-hidden rounded-full border border-white/10 bg-[#050811]/80 pr-3">
                     <span className="flex shrink-0 items-center border-r border-white/10 px-3.5 py-2 text-[11px] text-slate-400 select-none">
-                      rks.biz.id/
+                      {displayOrigin}/
                     </span>
                     <label htmlFor="alias-input" className="sr-only">
                       Nama alias custom

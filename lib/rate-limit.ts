@@ -1,8 +1,12 @@
 import {createHash} from 'node:crypto';
-import {incrementRateLimit} from './db.js';
+import {deleteExpiredRateLimits, incrementRateLimit} from './db.js';
 
 export const DEFAULT_RATE_LIMIT_MAX = 10;
 export const DEFAULT_RATE_LIMIT_WINDOW_MINUTES = 10;
+export const RATE_LIMIT_CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
+export const RATE_LIMIT_MIN_ROW_AGE_SECONDS = 24 * 60 * 60;
+
+let lastCleanupAt = 0;
 
 export type HeaderBag = Record<string, string | string[] | undefined>;
 
@@ -28,7 +32,7 @@ export function getRateLimitConfig(env: NodeJS.ProcessEnv = process.env): RateLi
   const max = positiveNumber(env.RATE_LIMIT_MAX);
   const windowMinutes = positiveNumber(env.RATE_LIMIT_WINDOW_MINUTES);
   return {
-    max: max === null ? DEFAULT_RATE_LIMIT_MAX : Math.floor(max),
+    max: max === null ? DEFAULT_RATE_LIMIT_MAX : Math.max(1, Math.floor(max)),
     windowSeconds:
       windowMinutes === null
         ? DEFAULT_RATE_LIMIT_WINDOW_MINUTES * 60
@@ -47,7 +51,12 @@ export function normalizeIp(raw: string | undefined | null): string {
     value = value.slice(0, value.lastIndexOf(':'));
   }
 
-  return value.toLowerCase() || 'unknown';
+  value = value.toLowerCase();
+  if (/^::ffff:\d{1,3}(?:\.\d{1,3}){3}$/.test(value)) {
+    value = value.slice('::ffff:'.length);
+  }
+
+  return value || 'unknown';
 }
 
 function firstHeaderValue(value: string | string[] | undefined): string | undefined {
@@ -95,12 +104,33 @@ export function rateLimitMessage(decision: RateLimitDecision): string {
   return `Terlalu banyak permintaan. Coba lagi dalam ${wait}.`;
 }
 
+function cleanupAgeSeconds(windowSeconds: number): number {
+  return Math.max(RATE_LIMIT_MIN_ROW_AGE_SECONDS, windowSeconds * 2);
+}
+
+async function maybeCleanupRateLimits(windowSeconds: number): Promise<void> {
+  const now = Date.now();
+  if (now - lastCleanupAt < RATE_LIMIT_CLEANUP_INTERVAL_MS) return;
+
+  // Set the timestamp before awaiting so concurrent requests on this
+  // instance do not start the same cleanup several times.
+  lastCleanupAt = now;
+  try {
+    await deleteExpiredRateLimits(cleanupAgeSeconds(windowSeconds));
+  } catch (err) {
+    console.error('Rate limit cleanup failed:', err);
+  }
+}
+
 export async function checkRateLimit(
   headers: HeaderBag,
   env: NodeJS.ProcessEnv = process.env,
+  clientIp?: string,
 ): Promise<RateLimitDecision> {
   const config = getRateLimitConfig(env);
-  const clientKey = hashClientKey(getClientIp(headers));
+  const ip = clientIp?.trim() ? clientIp : getClientIp(headers);
+  const clientKey = hashClientKey(ip);
   const record = await incrementRateLimit(clientKey, config.windowSeconds);
+  await maybeCleanupRateLimits(config.windowSeconds);
   return evaluateRateLimit(record.count, record.windowStart, config.windowSeconds, config.max);
 }

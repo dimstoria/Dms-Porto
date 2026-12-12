@@ -75,7 +75,7 @@ async function startServer(): Promise<void> {
 
   app.post('/api/shorten', async (req: Request, res: Response) => {
     try {
-      const limit = await checkRateLimit(req.headers);
+      const limit = await checkRateLimit(req.headers, process.env, req.ip);
       if (!limit.allowed) {
         res.setHeader('Retry-After', String(limit.retryAfterSeconds));
         res.status(429).json({ok: false, error: rateLimitMessage(limit)});
