@@ -2,6 +2,8 @@
 
 Extension Manifest V3 untuk Chrome dan Microsoft Edge. Sekali dipasang, tautan bisa diringkas langsung dari popup extension atau menu klik kanan, tanpa membuka website Ringkas dulu.
 
+Versi 1.2.0 memakai desain popup **Super Ringkas** (lebar 320px, putih bersih, fokus cepat): header satu baris dengan panel Pengaturan lewat ikon gerigi, kartu hasil ringkas, toast sukses hijau yang terpisah dari kotak error merah, dan riwayat ringkas yang menampilkan item terbaru lebih dulu. Ikon toolbar memakai logo pita `R` baru (ubin putih membulat, pita hitam `#09090b`, border tipis `#e4e4e7`).
+
 Semua file yang bisa dipakai langsung ada di folder ini (`extension/`). Zip folder ini apa adanya untuk dikirim ke store; `manifest.json` berada di root zip.
 
 ## Cara memasang (unpacked, untuk uji lokal)
@@ -25,14 +27,14 @@ Edge menerima manifest Chrome yang sama. Perbedaan yang mungkin muncul saat uji 
 ## Cara memakai
 
 - Klik ikon Ringkas sekali: URL tab aktif yang sedang dibuka (http/https) terisi otomatis. Klik **Ringkas** untuk membuat tautan pendek, dan hasilnya otomatis tersalin sebagai teks tampil tanpa `https://` (mis. `rks.biz.id/abc123`) — siap ditempel ke WhatsApp. Halaman khusus browser seperti pengaturan tidak bisa dibaca; tempel tautan secara manual.
-- Sakelar **Ringkas otomatis saat popup dibuka** (default nonaktif, tersimpan di perangkat) dapat diaktifkan bila kamu ingin tautan langsung diringkas saat popup dibuka. Default-nya nonaktif agar membuka popup tidak langsung memakai kuota.
-- Sakelar **Salin otomatis setelah diringkas** (default aktif, tersimpan di perangkat) mengendalikan penyalinan otomatis setelah tautan berhasil dibuat. Matikan sakelarnya bila ingin menyalin secara manual.
+- Sakelar **Ringkas otomatis saat popup dibuka** (default nonaktif, tersimpan di perangkat) dapat diaktifkan bila kamu ingin tautan langsung diringkas saat popup dibuka. Default-nya nonaktif agar membuka popup tidak langsung memakai kuota. Kedua sakelar pengaturan berada di panel Pengaturan, dibuka lewat ikon gerigi di kanan atas popup.
+- Sakelar **Salin otomatis** (default aktif, tersimpan di perangkat) mengendalikan penyalinan otomatis setelah tautan berhasil dibuat. Matikan sakelarnya bila ingin menyalin secara manual.
 - Bila URL yang sama persis sudah ada di riwayat extension, hasilnya dipakai ulang dari riwayat tanpa permintaan API baru (tetap disalin otomatis bila sakelar aktif). Menghapus item riwayat membuat URL itu diringkas baru lagi bila diminta. Catatan hasil dari riwayat diberi keterangan kecil di popup.
 - Mengubah teks URL setelah hasil tampil akan menghapus panel hasil lama, supaya hasil tidak tertukar dengan URL baru.
 - Mau alias sendiri? Centang **Pakai nama alias sendiri**, isi aliasnya, lalu klik **Ringkas**. Permintaan dengan alias tidak memakai cache riwayat.
 - Hasil tampil tanpa `https://` (mis. `rks.biz.id/abc123`), persis seperti website. Tombol **Salin** menyalin teks tampil itu; tombol kecil **Lengkap** menyalin versi `https://...`; tombol **Buka** membuka tautan penuh.
 - Klik kanan di halaman: **Ringkas halaman ini**. Klik kanan pada link: **Ringkas link ini**. Popup akan terbuka dengan URL tersebut terisi.
-- Riwayat ringkasan terakhir (maksimum 8) tersimpan di perangkat ini, lengkap dengan tombol Salin / Lengkap / Buka / Hapus dan tombol **Bersihkan**.
+- Riwayat ringkasan terakhir (maksimum 8) tersimpan di perangkat ini. Di layar utama hanya item terbaru yang tampil (dengan tombol **Salin**); tombol **Semua riwayat (N)** membuka daftar lengkap, tiap item dengan tombol Salin / Lengkap / Buka / Hapus dan tombol **Hapus semua**.
 
 ## Cara membuat zip untuk store
 
@@ -81,4 +83,4 @@ Tidak ada izin untuk membaca isi semua halaman, tidak ada akses ke data selain U
 node --test extension/lib.test.mjs
 ```
 
-Ikon di `icons/` digambar ulang setara `public/favicon.svg` pada website (ubin gelap membulat dengan huruf R) dalam ukuran PNG 16/32/48/128; bukan hasil konversi otomatis dari SVG.
+Ikon di `icons/` dibuat dari path pita `R` pada `src/components/RingkasLogo.tsx` di website: ubin putih `#ffffff` membulat (radius 22%) dengan pita hitam `#09090b` dan border tipis `#e4e4e7` (terutama di 32/48/128px), dalam ukuran PNG 16/32/48/128.
