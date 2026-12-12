@@ -5,7 +5,9 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import type {ViteDevServer} from 'vite';
 import {findLinkByCode, incrementClicks} from './lib/db.js';
+import {checkRateLimit, rateLimitMessage} from './lib/rate-limit.js';
 import {createShortLink, isValidHttpUrl, isValidShortCode, ShortenError} from './lib/shorten.js';
+import {getTrustProxyHops, resolveExpressClientIp} from './lib/trust-proxy.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
@@ -39,7 +41,7 @@ function injectCanonicalMetadata(html: string, req: Request): string {
 
 async function startServer(): Promise<void> {
   const app = express();
-  app.set('trust proxy', 1);
+  app.set('trust proxy', getTrustProxyHops());
   app.use(express.json({limit: '100kb'}));
 
   app.get('/api/health', (_req: Request, res: Response) => {
@@ -73,6 +75,22 @@ async function startServer(): Promise<void> {
   });
 
   app.post('/api/shorten', async (req: Request, res: Response) => {
+    try {
+      const limit = await checkRateLimit(req.headers, process.env, resolveExpressClientIp(req));
+      if (!limit.allowed) {
+        res.setHeader('Retry-After', String(limit.retryAfterSeconds));
+        res.status(429).json({ok: false, error: rateLimitMessage(limit)});
+        return;
+      }
+    } catch (err) {
+      console.error('Rate limit check failed:', err);
+      res.status(500).json({
+        ok: false,
+        error: 'Belum berhasil membuat link karena kendala koneksi atau server. Silakan coba lagi.',
+      });
+      return;
+    }
+
     const body = (req.body || {}) as {url?: unknown; customCode?: unknown};
     const url = typeof body.url === 'string' ? body.url.trim() : '';
     const customCodeRaw = typeof body.customCode === 'string' ? body.customCode.trim() : '';
@@ -117,17 +135,28 @@ async function startServer(): Promise<void> {
       return;
     }
 
+    let link;
     try {
-      const link = await findLinkByCode(code);
-      if (!link) {
-        next();
-        return;
-      }
-      void incrementClicks(code);
-      res.redirect(302, link.originalUrl);
+      link = await findLinkByCode(code);
     } catch (err) {
-      next(err);
+      console.error('Redirect lookup failed:', err);
+      res.status(500).send('Gagal memuat tautan. Silakan coba lagi.');
+      return;
     }
+
+    if (!link) {
+      next();
+      return;
+    }
+
+    try {
+      await incrementClicks(code);
+    } catch (err) {
+      console.error('Failed to increment clicks:', err);
+    }
+
+    res.setHeader('Cache-Control', 'no-store');
+    res.redirect(302, link.originalUrl);
   });
 
   const isProd = process.env.NODE_ENV === 'production';

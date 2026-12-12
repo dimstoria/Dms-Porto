@@ -6,6 +6,7 @@ import {
   formatDisplayShortUrl,
   formatFullShortUrl,
   formatRelativeTimeId,
+  resolveShortUrl,
 } from '../lib/links.js';
 import {downloadQrPng} from '../lib/qr.js';
 
@@ -29,14 +30,14 @@ export function LinkHistory({
 
   if (items.length === 0) return null;
 
-  async function handleCopy(code: string) {
-    const displayUrl = formatDisplayShortUrl(code);
+  async function handleCopy(item: HistoryItem) {
+    const fullUrl = formatFullShortUrl(resolveShortUrl(item.code, item.shortUrl));
     try {
-      await navigator.clipboard.writeText(displayUrl);
-      setCopiedCode(code);
-      onNotify?.(`Tersalin: ${displayUrl}`);
+      await navigator.clipboard.writeText(fullUrl);
+      setCopiedCode(item.code);
+      onNotify?.(`Tersalin: ${fullUrl}`);
       window.setTimeout(() => {
-        setCopiedCode((prev) => (prev === code ? null : prev));
+        setCopiedCode((prev) => (prev === item.code ? null : prev));
       }, 2000);
     } catch {
       // Ignore clipboard permission errors.
@@ -82,8 +83,8 @@ export function LinkHistory({
 
         <ul className="mt-5 divide-y divide-white/[0.08] overflow-hidden rounded-[18px] border border-white/[0.08] bg-[#0c111e]">
           {items.map((item) => {
-            const displayUrl = formatDisplayShortUrl(item.code);
-            const fullUrl = formatFullShortUrl(item.code);
+            const fullUrl = formatFullShortUrl(resolveShortUrl(item.code, item.shortUrl));
+            const displayUrl = formatDisplayShortUrl(fullUrl);
             const isCopied = copiedCode === item.code;
             const isRefreshing = refreshingCode === item.code;
             const timeLabel = formatRelativeTimeId(item.createdAt);
@@ -131,7 +132,7 @@ export function LinkHistory({
                 <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => void handleCopy(item.code)}
+                    onClick={() => void handleCopy(item)}
                     aria-label={`Salin ${displayUrl}`}
                     className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-sky-300/30 hover:bg-white/[0.08] hover:text-white"
                   >
@@ -145,7 +146,7 @@ export function LinkHistory({
 
                   <button
                     type="button"
-                    onClick={() => void downloadQrPng(item.code)}
+                    onClick={() => void downloadQrPng(fullUrl, item.code)}
                     aria-label={`Unduh QR ${displayUrl}`}
                     className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-sky-300/30 hover:bg-white/[0.08] hover:text-white"
                   >

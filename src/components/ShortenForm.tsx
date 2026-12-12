@@ -17,8 +17,10 @@ import type {HistoryItem} from '../lib/history.js';
 import {
   formatDisplayShortUrl,
   formatFullShortUrl,
+  getCurrentOrigin,
   isValidClientAlias,
   isValidClientUrl,
+  resolveShortUrl,
   validateShortenInput,
 } from '../lib/links.js';
 import {downloadQrPng, generateQrDataUrl} from '../lib/qr.js';
@@ -38,6 +40,7 @@ interface ShortenFormProps {
 interface CreatedLink {
   code: string;
   originalUrl: string;
+  shortUrl: string;
   clicks: number | null;
 }
 
@@ -76,7 +79,7 @@ export function ShortenForm({
     }
 
     let cancelled = false;
-    void generateQrDataUrl(result.code)
+    void generateQrDataUrl(resolveShortUrl(result.code, result.shortUrl))
       .then((dataUrl) => {
         if (!cancelled) setQrDataUrl(dataUrl);
       })
@@ -87,7 +90,7 @@ export function ShortenForm({
     return () => {
       cancelled = true;
     };
-  }, [result?.code]);
+  }, [result?.code, result?.shortUrl]);
 
   const detectedDomain = (() => {
     const trimmed = url.trim();
@@ -101,6 +104,7 @@ export function ShortenForm({
 
   const aliasValue = customCode.trim();
   const aliasIsValid = aliasValue.length > 0 && isValidClientAlias(aliasValue);
+  const displayOrigin = formatDisplayShortUrl(getCurrentOrigin());
 
   function handlePillPointerMove(event: PointerEvent<HTMLDivElement>) {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -162,12 +166,14 @@ export function ShortenForm({
       const nextResult: CreatedLink = {
         code: created.code,
         originalUrl: created.originalUrl,
+        shortUrl: created.shortUrl,
         clicks: 0,
       };
       setResult(nextResult);
       onLinkCreated({
         code: created.code,
         originalUrl: created.originalUrl,
+        shortUrl: created.shortUrl,
         createdAt: new Date().toISOString(),
         clicks: 0,
       });
@@ -185,7 +191,7 @@ export function ShortenForm({
 
   async function handleCopy() {
     if (!result) return;
-    const textToCopy = formatDisplayShortUrl(result.code);
+    const textToCopy = formatFullShortUrl(resolveShortUrl(result.code, result.shortUrl));
     try {
       await navigator.clipboard.writeText(textToCopy);
       setCopied(true);
@@ -200,7 +206,8 @@ export function ShortenForm({
     if (!result || downloadingQr) return;
     setDownloadingQr(true);
     try {
-      await downloadQrPng(result.code);
+      const fullUrl = formatFullShortUrl(resolveShortUrl(result.code, result.shortUrl));
+      await downloadQrPng(fullUrl, result.code);
       onNotify?.(`Mengunduh qr-rks-${result.code}.png`);
     } catch {
       onNotify?.('QR belum berhasil diunduh. Coba lagi.');
@@ -209,8 +216,9 @@ export function ShortenForm({
     }
   }
 
-  const displayShortUrl = result ? formatDisplayShortUrl(result.code) : '';
-  const fullShortUrl = result ? formatFullShortUrl(result.code) : '';
+  const resolvedShortUrl = result ? resolveShortUrl(result.code, result.shortUrl) : '';
+  const displayShortUrl = resolvedShortUrl ? formatDisplayShortUrl(resolvedShortUrl) : '';
+  const fullShortUrl = resolvedShortUrl ? formatFullShortUrl(resolvedShortUrl) : '';
 
   return (
     <div className="mx-auto mt-8 w-full max-w-xl text-left">
@@ -304,7 +312,7 @@ export function ShortenForm({
                 <div className="rks-glass-chip rounded-2xl p-2">
                   <div className="rks-alias-shell flex items-center overflow-hidden rounded-full border border-white/10 bg-[#050811]/80 pr-3">
                     <span className="flex shrink-0 items-center border-r border-white/10 px-3.5 py-2 text-[11px] text-slate-400 select-none">
-                      rks.biz.id/
+                      {displayOrigin}/
                     </span>
                     <label htmlFor="alias-input" className="sr-only">
                       Nama alias custom

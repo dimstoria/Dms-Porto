@@ -29,7 +29,14 @@ function ensureSchema(): Promise<void> {
           original_url TEXT NOT NULL,
           clicks INTEGER NOT NULL DEFAULT 0,
           created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-        )`,
+        );
+        CREATE TABLE IF NOT EXISTS rate_limits (
+          client_key TEXT PRIMARY KEY,
+          window_start TIMESTAMPTZ NOT NULL DEFAULT now(),
+          count INTEGER NOT NULL DEFAULT 0
+        );
+        CREATE INDEX IF NOT EXISTS rate_limits_window_start_idx
+          ON rate_limits (window_start)`,
       )
       .then(() => undefined)
       .catch((err) => {
@@ -86,4 +93,107 @@ export async function findLinkByCode(code: string): Promise<LinkRecord | null> {
 
 export async function incrementClicks(code: string): Promise<void> {
   await getPool().query('UPDATE links SET clicks = clicks + 1 WHERE code = $1', [code]);
+}
+
+export interface RateLimitRecord {
+  count: number;
+  windowStart: Date;
+}
+
+interface RateLimitRow extends QueryResultRow {
+  count: number;
+  window_start: Date | string;
+}
+
+export async function incrementRateLimit(
+  clientKey: string,
+  windowSeconds: number,
+): Promise<RateLimitRecord> {
+  await ensureSchema();
+  const result = await getPool().query<RateLimitRow>(
+    `INSERT INTO rate_limits (client_key, window_start, count)
+     VALUES ($1, now(), 1)
+     ON CONFLICT (client_key) DO UPDATE SET
+       count = CASE
+         WHEN rate_limits.window_start <= now() - ($2::double precision * interval '1 second')
+           THEN 1
+         ELSE rate_limits.count + 1
+       END,
+       window_start = CASE
+         WHEN rate_limits.window_start <= now() - ($2::double precision * interval '1 second')
+           THEN now()
+         ELSE rate_limits.window_start
+       END
+     RETURNING count, window_start`,
+    [clientKey, windowSeconds],
+  );
+  const row = result.rows[0];
+  return {
+    count: row.count,
+    windowStart: row.window_start instanceof Date ? row.window_start : new Date(row.window_start),
+  };
+}
+
+export const RATE_LIMIT_CLEANUP_BATCH_SIZE = 500;
+export const RATE_LIMIT_CLEANUP_MAX_ROWS = 5000;
+const RATE_LIMIT_CLEANUP_LOCK_KEY = 918273645;
+
+export interface RateLimitCleanupOptions {
+  batchSize?: number;
+  maxRows?: number;
+}
+
+function positiveInteger(value: number | undefined, fallback: number): number {
+  return value !== undefined && Number.isInteger(value) && value > 0 ? value : fallback;
+}
+
+export async function cleanupExpiredRateLimits(
+  olderThanSeconds: number,
+  options: RateLimitCleanupOptions = {},
+): Promise<number> {
+  await ensureSchema();
+
+  const batchSize = positiveInteger(options.batchSize, RATE_LIMIT_CLEANUP_BATCH_SIZE);
+  const maxRows = positiveInteger(options.maxRows, RATE_LIMIT_CLEANUP_MAX_ROWS);
+  const client = await getPool().connect();
+
+  let locked = false;
+  try {
+    const lockResult = await client.query<{locked: boolean}>(
+      'SELECT pg_try_advisory_lock($1) AS locked',
+      [RATE_LIMIT_CLEANUP_LOCK_KEY],
+    );
+    locked = lockResult.rows[0]?.locked === true;
+    if (!locked) return 0;
+
+    let deleted = 0;
+    while (deleted < maxRows) {
+      const currentBatchSize = Math.min(batchSize, maxRows - deleted);
+      const result = await client.query(
+        `DELETE FROM rate_limits
+         WHERE ctid IN (
+           SELECT ctid FROM rate_limits
+           WHERE window_start < now() - ($1::double precision * interval '1 second')
+           ORDER BY window_start
+           LIMIT $2
+         )`,
+        [olderThanSeconds, currentBatchSize],
+      );
+      const deletedInBatch = result.rowCount ?? 0;
+      deleted += deletedInBatch;
+      if (deletedInBatch < currentBatchSize) break;
+    }
+    return deleted;
+  } finally {
+    if (locked) {
+      try {
+        await client.query('SELECT pg_advisory_unlock($1)', [RATE_LIMIT_CLEANUP_LOCK_KEY]);
+      } catch {
+        // release() below returns the session to the pool, so a lock that
+        // failed to unlock survives until the session ends or the pool's
+        // idle timeout closes it; it clears on its own, not immediately.
+      }
+    }
+    client.release();
+  }
 }

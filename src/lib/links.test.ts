@@ -3,13 +3,54 @@ import {
   formatDisplayShortUrl,
   formatFullShortUrl,
   formatRelativeTimeId,
+  isValidClientAlias,
+  resolveShortUrl,
   validateShortenInput,
 } from './links.js';
 
 describe('short URL formatting', () => {
-  it('formats display/copy URL without protocol and full URL with https', () => {
-    expect(formatDisplayShortUrl('menu-kopisusu')).toBe('rks.biz.id/menu-kopisusu');
-    expect(formatFullShortUrl('menu-kopisusu')).toBe('https://rks.biz.id/menu-kopisusu');
+  it('strips the protocol for display and keeps a full URL for copy/open', () => {
+    expect(formatDisplayShortUrl('https://rks.biz.id/menu-kopisusu')).toBe(
+      'rks.biz.id/menu-kopisusu',
+    );
+    expect(formatFullShortUrl('https://rks.biz.id/menu-kopisusu')).toBe(
+      'https://rks.biz.id/menu-kopisusu',
+    );
+    expect(formatDisplayShortUrl('http://localhost:3000/abc12')).toBe('localhost:3000/abc12');
+    expect(formatFullShortUrl('rks.biz.id/abc12')).toBe('https://rks.biz.id/abc12');
+  });
+});
+
+describe('resolveShortUrl', () => {
+  it('prefers the shortUrl returned by the API, including a custom domain', () => {
+    expect(
+      resolveShortUrl('abc12', 'https://ringkas.example/abc12', 'https://rks.biz.id'),
+    ).toBe('https://ringkas.example/abc12');
+  });
+
+  it('falls back to the current origin for old history items or invalid values', () => {
+    expect(resolveShortUrl('abc12', undefined, 'https://rks.biz.id')).toBe(
+      'https://rks.biz.id/abc12',
+    );
+    expect(resolveShortUrl('abc12', '', 'https://mirror.example/')).toBe(
+      'https://mirror.example/abc12',
+    );
+    expect(resolveShortUrl('abc12', 'javascript:alert(1)', 'https://rks.biz.id')).toBe(
+      'https://rks.biz.id/abc12',
+    );
+  });
+
+  it('uses the public domain as a safe fallback outside the browser', () => {
+    expect(resolveShortUrl('abc12')).toBe('https://rks.biz.id/abc12');
+  });
+});
+
+describe('isValidClientAlias', () => {
+  it('rejects reserved asset names such as the favicon and logo lockup', () => {
+    expect(isValidClientAlias('favicon.svg')).toBe(false);
+    expect(isValidClientAlias('logo-ringkas-lockup.png')).toBe(false);
+    expect(isValidClientAlias('favicon.ico')).toBe(false);
+    expect(isValidClientAlias('promo-kopi')).toBe(true);
   });
 });
 

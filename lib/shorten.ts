@@ -3,7 +3,14 @@ import {codeExists, insertLink, type LinkRecord} from './db.js';
 
 const CODE_LENGTH = 5;
 const MAX_ATTEMPTS = 5;
-const RESERVED_CODES = new Set(['api', 'favicon.ico', 'robots.txt', 'sitemap.xml']);
+const RESERVED_CODES = new Set([
+  'api',
+  'favicon.ico',
+  'favicon.svg',
+  'logo-ringkas-lockup.png',
+  'robots.txt',
+  'sitemap.xml',
+]);
 
 export class ShortenError extends Error {
   status: number;

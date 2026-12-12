@@ -30,6 +30,7 @@ describe('local history helpers', () => {
       originalUrl: 'https://example.com/menu',
       createdAt: '2026-12-11T10:00:00.000Z',
       clicks: 4,
+      shortUrl: 'https://ringkas.example/menu-kopi',
     };
 
     saveHistory([item], storage);
@@ -48,6 +49,31 @@ describe('local history helpers', () => {
     );
     expect(loadHistory(storage)).toHaveLength(1);
     expect(loadHistory(storage)[0].code).toBe('ok123');
+  });
+
+  it('keeps API shortUrl values and ignores malformed ones', () => {
+    const storage = createMemoryStorage();
+    storage.setItem(
+      HISTORY_STORAGE_KEY,
+      JSON.stringify([
+        {
+          code: 'ok123',
+          originalUrl: 'https://a.id',
+          createdAt: 'now',
+          shortUrl: 'https://ringkas.example/ok123',
+        },
+        {
+          code: 'bad1',
+          originalUrl: 'https://b.id',
+          createdAt: 'now',
+          shortUrl: 42,
+        },
+      ]),
+    );
+
+    const items = loadHistory(storage);
+    expect(items).toHaveLength(1);
+    expect(items[0].shortUrl).toBe('https://ringkas.example/ok123');
   });
 
   it('deduplicates by code and caps history at 15 items', () => {

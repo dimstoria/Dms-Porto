@@ -1,4 +1,5 @@
 import type {VercelRequest, VercelResponse} from '@vercel/node';
+import {checkRateLimit, rateLimitMessage} from '../lib/rate-limit.js';
 import {createShortLink, isValidHttpUrl, ShortenError} from '../lib/shorten.js';
 
 function resolveBaseUrl(req: VercelRequest): string {
@@ -12,6 +13,22 @@ function resolveBaseUrl(req: VercelRequest): string {
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
   if (req.method !== 'POST') {
     res.status(405).json({ok: false, error: 'Method not allowed.'});
+    return;
+  }
+
+  try {
+    const limit = await checkRateLimit(req.headers);
+    if (!limit.allowed) {
+      res.setHeader('Retry-After', String(limit.retryAfterSeconds));
+      res.status(429).json({ok: false, error: rateLimitMessage(limit)});
+      return;
+    }
+  } catch (err) {
+    console.error('Rate limit check failed:', err);
+    res.status(500).json({
+      ok: false,
+      error: 'Belum berhasil membuat link karena kendala koneksi atau server. Silakan coba lagi.',
+    });
     return;
   }
 
