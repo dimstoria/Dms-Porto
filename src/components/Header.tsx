@@ -5,7 +5,7 @@ export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/[0.05] bg-[#050811]/75 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white/80 backdrop-blur-xl">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
         <a
           href="#shorten"
@@ -18,21 +18,21 @@ export function Header() {
             alt="Ringkas by DmsLabs"
             width={1592}
             height={506}
-            className="h-7 w-auto sm:h-8"
+            className="h-7 w-auto brightness-0 sm:h-8"
           />
         </a>
 
         <nav
           aria-label="Navigasi utama"
-          className="hidden items-center gap-7 text-xs font-normal text-slate-400 md:flex"
+          className="hidden items-center gap-7 text-xs font-normal text-zinc-500 md:flex"
         >
-          <a href="#cara-kerja" className="transition hover:text-white">
+          <a href="#cara-kerja" className="transition hover:text-zinc-950">
             Cara Kerja
           </a>
-          <a href="#contoh-pakai" className="transition hover:text-white">
+          <a href="#contoh-pakai" className="transition hover:text-zinc-950">
             Contoh Pakai
           </a>
-          <a href="#faq" className="transition hover:text-white">
+          <a href="#faq" className="transition hover:text-zinc-950">
             FAQ
           </a>
         </nav>
@@ -47,7 +47,7 @@ export function Header() {
             aria-expanded={mobileOpen}
             aria-controls="mobileMenu"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-white/10 text-slate-300 transition hover:bg-white/5 md:hidden"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-zinc-200 text-zinc-700 transition hover:bg-zinc-100 md:hidden"
           >
             {mobileOpen ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -62,34 +62,34 @@ export function Header() {
         id="mobileMenu"
         className={`${
           mobileOpen ? 'block' : 'hidden'
-        } border-t border-white/[0.06] bg-[#070b16] px-5 py-4 md:hidden`}
+        } border-t border-zinc-200 bg-white px-5 py-4 md:hidden`}
       >
-        <div className="flex flex-col gap-3 text-sm text-slate-300">
+        <div className="flex flex-col gap-3 text-sm text-zinc-700">
           <a
             href="#shorten"
             onClick={() => setMobileOpen(false)}
-            className="transition hover:text-white"
+            className="transition hover:text-zinc-950"
           >
             Buat Link
           </a>
           <a
             href="#cara-kerja"
             onClick={() => setMobileOpen(false)}
-            className="transition hover:text-white"
+            className="transition hover:text-zinc-950"
           >
             Cara Kerja
           </a>
           <a
             href="#contoh-pakai"
             onClick={() => setMobileOpen(false)}
-            className="transition hover:text-white"
+            className="transition hover:text-zinc-950"
           >
             Contoh Pakai
           </a>
           <a
             href="#faq"
             onClick={() => setMobileOpen(false)}
-            className="transition hover:text-white"
+            className="transition hover:text-zinc-950"
           >
             FAQ
           </a>

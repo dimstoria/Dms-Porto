@@ -124,7 +124,7 @@ function App() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[#050811] text-[#f8fafc]">
+    <div className="flex min-h-dvh flex-col bg-white text-zinc-950">
       <Header />
 
       <main className="flex-1">
@@ -140,17 +140,17 @@ function App() {
             </div>
 
             <h1
-              className="rks-hero-stagger font-display mx-auto max-w-2xl text-4xl font-medium tracking-[-0.02em] text-white sm:text-6xl sm:leading-[1.08]"
+              className="rks-hero-stagger font-display mx-auto max-w-2xl text-4xl font-extrabold tracking-[-0.035em] text-zinc-950 sm:text-6xl sm:leading-[1.08]"
               style={motionDelay(70)}
             >
               Tautan panjang.
               <br />
-              <span className="text-white">Jadi </span>
-              <span className="text-[#93c5fd] italic">ringkas.</span>
+              <span className="text-zinc-950">Jadi </span>
+              <span className="text-zinc-600">ringkas.</span>
             </h1>
 
             <p
-              className="rks-hero-stagger mx-auto mt-5 max-w-lg text-sm leading-relaxed text-slate-300/85 sm:text-base"
+              className="rks-hero-stagger mx-auto mt-5 max-w-lg text-sm leading-relaxed text-zinc-600 sm:text-base"
               style={motionDelay(140)}
             >
               Tempel alamat web apa saja untuk membuat link rks.biz.id beserta kode QR siap unduh,
@@ -171,15 +171,15 @@ function App() {
 
             {/* Micro Metadata Strip below Glow */}
             <div
-              className="rks-hero-stagger flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[10px] font-medium tracking-[0.22em] text-slate-400/90 uppercase"
+              className="rks-hero-stagger flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[10px] font-medium tracking-[0.22em] text-zinc-500 uppercase"
               style={motionDelay(280)}
             >
               <span>Link Pendek</span>
-              <span aria-hidden="true" className="text-sky-300/60">
+              <span aria-hidden="true" className="text-zinc-400">
                 •
               </span>
               <span>Kode QR</span>
-              <span aria-hidden="true" className="text-sky-300/60">
+              <span aria-hidden="true" className="text-zinc-400">
                 •
               </span>
               <span>Tanpa Login</span>
@@ -188,19 +188,19 @@ function App() {
 
           {/* Bottom Hero Sub-bar */}
           <div
-            className="rks-hero-stagger relative z-10 mx-auto mt-10 max-w-6xl border-t border-white/[0.06] px-5 pt-4 sm:px-8"
+            className="rks-hero-stagger relative z-10 mx-auto mt-10 max-w-6xl border-t border-zinc-200 px-5 pt-4 sm:px-8"
             style={motionDelay(340)}
           >
-            <div className="flex flex-col items-center justify-between gap-3 text-[11px] text-slate-500 sm:flex-row">
+            <div className="flex flex-col items-center justify-between gap-3 text-[11px] text-zinc-500 sm:flex-row">
               <span>Dari tautan panjang jadi alamat singkat yang siap dibagikan.</span>
               <div className="flex items-center gap-5">
-                <a href="#cara-kerja" className="transition hover:text-slate-200">
+                <a href="#cara-kerja" className="transition hover:text-zinc-900">
                   Cara Kerja
                 </a>
-                <a href="#contoh-pakai" className="transition hover:text-slate-200">
+                <a href="#contoh-pakai" className="transition hover:text-zinc-900">
                   Contoh Pakai
                 </a>
-                <a href="#faq" className="transition hover:text-slate-200">
+                <a href="#faq" className="transition hover:text-zinc-900">
                   FAQ
                 </a>
               </div>
@@ -215,13 +215,13 @@ function App() {
           style={revealDelay(60)}
           className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20"
         >
-          <dl className="grid grid-cols-2 gap-y-10 md:grid-cols-4 md:divide-x md:divide-white/[0.08]">
+          <dl className="grid grid-cols-2 gap-y-10 md:grid-cols-4 md:divide-x md:divide-zinc-200">
             {HIGHLIGHTS.map((item) => (
               <div key={item.value} className="px-4 text-left sm:px-8">
-                <dt className="font-display text-3xl font-light tracking-tight text-white sm:text-4xl">
+                <dt className="font-display text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl">
                   {item.value}
                 </dt>
-                <dd className="mt-2 text-xs text-slate-500">{item.label}</dd>
+                <dd className="mt-2 text-xs text-zinc-500">{item.label}</dd>
               </div>
             ))}
           </dl>
@@ -246,7 +246,7 @@ function App() {
       <div
         role="status"
         aria-live="polite"
-        className={`pointer-events-none fixed top-5 right-5 z-50 rounded-xl border border-sky-400/30 bg-[#0d1526]/95 px-4 py-2.5 text-xs text-sky-100 shadow-xl backdrop-blur-md transition duration-300 ${
+        className={`pointer-events-none fixed top-5 right-5 z-50 rounded-xl border border-zinc-800 bg-zinc-950/95 px-4 py-2.5 text-xs text-white shadow-xl backdrop-blur-md transition duration-300 ${
           toastMessage ? 'translate-y-0 opacity-100' : 'translate-y-[-16px] opacity-0'
         }`}
       >
