@@ -15,6 +15,8 @@ import {useEffect, useRef, useState, type FormEvent, type PointerEvent} from 're
 import {fetchLinkStats, shortenUrl} from '../lib/api.js';
 import type {HistoryItem} from '../lib/history.js';
 import {
+  copyDisplayShortUrl,
+  copyFullShortUrl,
   formatDisplayShortUrl,
   formatFullShortUrl,
   getCurrentOrigin,
@@ -65,6 +67,7 @@ export function ShortenForm({
   const [result, setResult] = useState<CreatedLink | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [copiedFull, setCopiedFull] = useState(false);
   const [refreshingStats, setRefreshingStats] = useState(false);
   const [downloadingQr, setDownloadingQr] = useState(false);
   const [qrPrefs, setQrPrefs] = useState<QrPreferences>(() => loadQrPreferences());
@@ -164,6 +167,7 @@ export function ShortenForm({
     event.preventDefault();
     setError(null);
     setCopied(false);
+    setCopiedFull(false);
 
     const aliasInput = showCustom ? customCode.trim() : '';
     const validationError = validateShortenInput(url, aliasInput);
@@ -203,12 +207,29 @@ export function ShortenForm({
 
   async function handleCopy() {
     if (!result) return;
-    const textToCopy = formatFullShortUrl(resolveShortUrl(result.code, result.shortUrl));
     try {
-      await navigator.clipboard.writeText(textToCopy);
+      const textToCopy = await copyDisplayShortUrl(
+        resolveShortUrl(result.code, result.shortUrl),
+        navigator.clipboard,
+      );
       setCopied(true);
       onNotify?.(`Tersalin: ${textToCopy}`);
       window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      onNotify?.('Tidak bisa menyalin otomatis. Pilih teks tautan lalu salin manual.');
+    }
+  }
+
+  async function handleCopyFull() {
+    if (!result) return;
+    try {
+      const textToCopy = await copyFullShortUrl(
+        resolveShortUrl(result.code, result.shortUrl),
+        navigator.clipboard,
+      );
+      setCopiedFull(true);
+      onNotify?.(`Tersalin: ${textToCopy}`);
+      window.setTimeout(() => setCopiedFull(false), 2000);
     } catch {
       onNotify?.('Tidak bisa menyalin otomatis. Pilih teks tautan lalu salin manual.');
     }
@@ -430,6 +451,21 @@ export function ShortenForm({
                     <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                   )}
                   <span aria-live="polite">{copied ? 'Tersalin' : 'Salin Link'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => void handleCopyFull()}
+                  aria-label={`Salin link lengkap ${displayShortUrl}`}
+                  title="Salin link lengkap dengan https://"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[11px] text-slate-300 transition hover:border-white/25 hover:text-white"
+                >
+                  {copiedFull ? (
+                    <Check className="h-3 w-3 text-success" aria-hidden="true" />
+                  ) : (
+                    <Copy className="h-3 w-3" aria-hidden="true" />
+                  )}
+                  <span aria-live="polite">{copiedFull ? 'Tersalin' : 'Salin lengkap'}</span>
                 </button>
 
                 <a
