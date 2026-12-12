@@ -53,9 +53,10 @@ use — no manual migration needed.
     proxies in front of the server are trusted (default `0`). With the
     default, forwarded headers are ignored and the limiter uses the
     socket address; set it to the exact number of trusted proxies (1 for
-    one proxy, 2 for two, and so on). Invalid or negative values fall
-    back to `0`. On Vercel, the platform-provided forwarded headers are
-    used instead.
+    one proxy, 2 for two, and so on). The valid range is 0-10; values
+    above 10, invalid values, or negative values fail closed back to
+    `0`. On Vercel, the platform-provided forwarded headers are used
+    instead.
   - If the limiter query fails, the API answers `500` instead of silently
     allowing the request.
 - Visiting a short link (e.g. `https://rks.biz.id/abc12`) redirects (302)

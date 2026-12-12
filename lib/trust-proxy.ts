@@ -1,9 +1,11 @@
+export const MAX_TRUST_PROXY_HOPS = 10;
+
 export function parseTrustProxyHops(raw: string | undefined | null): number {
   const value = raw?.trim();
-  if (!value || !/^-?\d+$/.test(value)) return 0;
+  if (!value || !/^[+-]?\d+$/.test(value)) return 0;
 
   const hops = Number(value);
-  return Number.isInteger(hops) && hops > 0 ? hops : 0;
+  return Number.isInteger(hops) && hops > 0 && hops <= MAX_TRUST_PROXY_HOPS ? hops : 0;
 }
 
 export function getTrustProxyHops(env: NodeJS.ProcessEnv = process.env): number {

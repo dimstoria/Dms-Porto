@@ -184,21 +184,40 @@ describe('checkRateLimit', () => {
   });
 
   it('prefers an explicit client IP from the local Express server', async () => {
+    // Fresh module state: the per-instance cleanup throttle starts at
+    // lastCleanupAt = 0, so this test passes on its own and in the suite.
+    vi.resetModules();
+    db.incrementRateLimit.mockReset();
+    db.cleanupExpiredRateLimits.mockReset();
     db.incrementRateLimit.mockResolvedValue({
       count: 1,
       windowStart: new Date('2026-12-12T10:00:00.000Z'),
     });
+    db.cleanupExpiredRateLimits.mockResolvedValue(0);
 
-    await checkRateLimit(
+    const fresh = await import('./rate-limit.js');
+
+    await fresh.checkRateLimit(
       {'x-forwarded-for': '203.0.113.99'},
       {},
       '::ffff:198.51.100.7',
     );
 
     expect(db.incrementRateLimit.mock.calls[0][0]).toBe(hashClientKey('198.51.100.7'));
-    // Cleanup is throttled per instance, so the immediately following
-    // request in this process does not start another cleanup run.
-    expect(db.cleanupExpiredRateLimits).not.toHaveBeenCalled();
+    expect(db.incrementRateLimit.mock.calls[0][0]).not.toBe(hashClientKey('203.0.113.99'));
+    expect(db.cleanupExpiredRateLimits).toHaveBeenCalledTimes(1);
+    expect(db.cleanupExpiredRateLimits).toHaveBeenCalledWith(86_400, {
+      batchSize: 500,
+      maxRows: 5000,
+    });
+
+    await fresh.checkRateLimit(
+      {'x-forwarded-for': '203.0.113.99'},
+      {},
+      '::ffff:198.51.100.7',
+    );
+
+    expect(db.cleanupExpiredRateLimits).toHaveBeenCalledTimes(1);
   });
 
 

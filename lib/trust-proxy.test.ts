@@ -3,6 +3,7 @@ import express from 'express';
 import {afterEach, describe, expect, it} from 'vitest';
 import {
   getTrustProxyHops,
+  MAX_TRUST_PROXY_HOPS,
   parseTrustProxyHops,
   resolveExpressClientIp,
 } from './trust-proxy.js';
@@ -28,6 +29,21 @@ describe('parseTrustProxyHops', () => {
     expect(parseTrustProxyHops('1')).toBe(1);
     expect(parseTrustProxyHops('2')).toBe(2);
     expect(parseTrustProxyHops(' 3 ')).toBe(3);
+    expect(parseTrustProxyHops('01')).toBe(1);
+  });
+
+  it('accepts an explicit plus sign', () => {
+    expect(parseTrustProxyHops('+1')).toBe(1);
+    expect(parseTrustProxyHops('  +2  ')).toBe(2);
+  });
+
+  it('accepts values exactly at the ceiling and fails closed above it', () => {
+    expect(MAX_TRUST_PROXY_HOPS).toBe(10);
+    expect(parseTrustProxyHops('10')).toBe(10);
+    expect(parseTrustProxyHops('11')).toBe(0);
+    expect(parseTrustProxyHops('+11')).toBe(0);
+    expect(parseTrustProxyHops('2147483648')).toBe(0);
+    expect(parseTrustProxyHops('999999999999999999999')).toBe(0);
   });
 });
 
@@ -36,6 +52,8 @@ describe('getTrustProxyHops', () => {
     expect(getTrustProxyHops({})).toBe(0);
     expect(getTrustProxyHops({TRUST_PROXY_HOPS: '2'})).toBe(2);
     expect(getTrustProxyHops({TRUST_PROXY_HOPS: '-4'})).toBe(0);
+    expect(getTrustProxyHops({TRUST_PROXY_HOPS: '+3'})).toBe(3);
+    expect(getTrustProxyHops({TRUST_PROXY_HOPS: '999999999999999999999'})).toBe(0);
   });
 });
 

@@ -189,7 +189,9 @@ export async function cleanupExpiredRateLimits(
       try {
         await client.query('SELECT pg_advisory_unlock($1)', [RATE_LIMIT_CLEANUP_LOCK_KEY]);
       } catch {
-        // The connection is released below; PostgreSQL drops session locks anyway.
+        // release() below returns the session to the pool, so a lock that
+        // failed to unlock survives until the session ends or the pool's
+        // idle timeout closes it; it clears on its own, not immediately.
       }
     }
     client.release();
