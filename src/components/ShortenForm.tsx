@@ -24,6 +24,13 @@ import {
   validateShortenInput,
 } from '../lib/links.js';
 import {downloadQrPng, generateQrDataUrl} from '../lib/qr.js';
+import {
+  loadQrPreferences,
+  QR_DOWNLOAD_SIZES,
+  QR_PRESETS,
+  saveQrPreferences,
+  type QrPreferences,
+} from '../lib/qr-prefs.js';
 
 export interface PrefillAliasRequest {
   value: string;
@@ -60,6 +67,7 @@ export function ShortenForm({
   const [copied, setCopied] = useState(false);
   const [refreshingStats, setRefreshingStats] = useState(false);
   const [downloadingQr, setDownloadingQr] = useState(false);
+  const [qrPrefs, setQrPrefs] = useState<QrPreferences>(() => loadQrPreferences());
   const urlInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -73,13 +81,17 @@ export function ShortenForm({
   }, [prefillAlias]);
 
   useEffect(() => {
+    saveQrPreferences(qrPrefs);
+  }, [qrPrefs]);
+
+  useEffect(() => {
     if (!result) {
       setQrDataUrl(null);
       return;
     }
 
     let cancelled = false;
-    void generateQrDataUrl(resolveShortUrl(result.code, result.shortUrl))
+    void generateQrDataUrl(resolveShortUrl(result.code, result.shortUrl), 224, qrPrefs)
       .then((dataUrl) => {
         if (!cancelled) setQrDataUrl(dataUrl);
       })
@@ -90,7 +102,7 @@ export function ShortenForm({
     return () => {
       cancelled = true;
     };
-  }, [result?.code, result?.shortUrl]);
+  }, [result?.code, result?.shortUrl, qrPrefs.preset, qrPrefs.transparent, qrPrefs.withLogo]);
 
   const detectedDomain = (() => {
     const trimmed = url.trim();
@@ -207,7 +219,7 @@ export function ShortenForm({
     setDownloadingQr(true);
     try {
       const fullUrl = formatFullShortUrl(resolveShortUrl(result.code, result.shortUrl));
-      await downloadQrPng(fullUrl, result.code);
+      await downloadQrPng(fullUrl, result.code, qrPrefs);
       onNotify?.(`Mengunduh qr-rks-${result.code}.png`);
     } catch {
       onNotify?.('QR belum berhasil diunduh. Coba lagi.');
@@ -437,13 +449,25 @@ export function ShortenForm({
                   className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-3.5 py-1.5 text-xs text-slate-200 transition hover:border-sky-300/40 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                  {downloadingQr ? 'Menyiapkan...' : 'Unduh QR PNG'}
+                  {downloadingQr ? 'Menyiapkan...' : `Unduh QR PNG (${qrPrefs.size}px)`}
                 </button>
               </div>
             </div>
 
             <div className="shrink-0 self-center">
-              <div className="flex h-24 w-24 items-center justify-center rounded-xl bg-white p-2 shadow-sm sm:h-[112px] sm:w-[112px]">
+              <div
+                className="flex h-24 w-24 items-center justify-center rounded-xl bg-white p-2 shadow-sm sm:h-[112px] sm:w-[112px]"
+                style={
+                  qrPrefs.transparent
+                    ? {
+                        backgroundColor: '#FFFFFF',
+                        backgroundImage:
+                          'conic-gradient(#dbe4ef 25%, #FFFFFF 0 50%, #dbe4ef 0 75%, #FFFFFF 0)',
+                        backgroundSize: '16px 16px',
+                      }
+                    : undefined
+                }
+              >
                 {qrDataUrl ? (
                   <img
                     src={qrDataUrl}
@@ -456,7 +480,102 @@ export function ShortenForm({
                   <span className="font-mono text-[10px] text-slate-500">Memuat QR...</span>
                 )}
               </div>
+              {qrPrefs.transparent ? (
+                <p className="mt-1.5 text-center text-[10px] text-slate-400">
+                  Pratinjau latar transparan
+                </p>
+              ) : null}
             </div>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-white/[0.08] pt-3.5">
+            <fieldset className="flex flex-wrap items-center gap-2">
+              <legend className="float-left mr-2 text-[11px] font-medium text-slate-300">
+                Warna QR
+              </legend>
+              {QR_PRESETS.map((preset) => {
+                const selected = qrPrefs.preset === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    aria-pressed={selected}
+                    aria-label={`Warna ${preset.name}`}
+                    title={preset.name}
+                    onClick={() => setQrPrefs((prev) => ({...prev, preset: preset.id}))}
+                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2 py-1 text-[11px] transition ${
+                      selected
+                        ? 'border-sky-300/60 bg-sky-400/15 text-sky-100'
+                        : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25'
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="inline-block h-3.5 w-3.5 rounded-full border border-white/40"
+                      style={{
+                        backgroundImage: `linear-gradient(135deg, ${preset.dark} 50%, ${preset.light} 50%)`,
+                      }}
+                    />
+                    {preset.name}
+                  </button>
+                );
+              })}
+            </fieldset>
+
+            <button
+              type="button"
+              aria-pressed={qrPrefs.transparent}
+              aria-label="Latar transparan"
+              onClick={() =>
+                setQrPrefs((prev) => ({...prev, transparent: !prev.transparent}))
+              }
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition ${
+                qrPrefs.transparent
+                  ? 'border-sky-300/60 bg-sky-400/15 text-sky-100'
+                  : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25'
+              }`}
+            >
+              Latar transparan
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={qrPrefs.withLogo}
+              aria-label="Logo tengah"
+              onClick={() => setQrPrefs((prev) => ({...prev, withLogo: !prev.withLogo}))}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition ${
+                qrPrefs.withLogo
+                  ? 'border-sky-300/60 bg-sky-400/15 text-sky-100'
+                  : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25'
+              }`}
+            >
+              Logo tengah
+            </button>
+
+            <fieldset className="flex flex-wrap items-center gap-1.5">
+              <legend className="float-left mr-2 text-[11px] font-medium text-slate-300">
+                Ukuran unduh
+              </legend>
+              {QR_DOWNLOAD_SIZES.map((size) => {
+                const selected = qrPrefs.size === size;
+                return (
+                  <button
+                    key={size}
+                    type="button"
+                    aria-pressed={selected}
+                    aria-label={`Ukuran unduh ${size} piksel`}
+                    onClick={() => setQrPrefs((prev) => ({...prev, size}))}
+                    className={`cursor-pointer rounded-full border px-2.5 py-1 font-mono text-[11px] transition ${
+                      selected
+                        ? 'border-sky-300/60 bg-sky-400/15 text-sky-100'
+                        : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25'
+                    }`}
+                  >
+                    {size}px
+                  </button>
+                );
+              })}
+            </fieldset>
           </div>
         </div>
       ) : null}

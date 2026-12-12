@@ -9,6 +9,7 @@ import {
   resolveShortUrl,
 } from '../lib/links.js';
 import {downloadQrPng} from '../lib/qr.js';
+import {loadQrPreferences} from '../lib/qr-prefs.js';
 
 interface LinkHistoryProps {
   items: HistoryItem[];
@@ -41,6 +42,16 @@ export function LinkHistory({
       }, 2000);
     } catch {
       // Ignore clipboard permission errors.
+    }
+  }
+
+  async function handleDownloadQr(item: HistoryItem) {
+    const fullUrl = formatFullShortUrl(resolveShortUrl(item.code, item.shortUrl));
+    try {
+      await downloadQrPng(fullUrl, item.code, loadQrPreferences());
+      onNotify?.(`Mengunduh qr-rks-${item.code}.png`);
+    } catch {
+      onNotify?.('QR belum berhasil diunduh. Coba lagi.');
     }
   }
 
@@ -146,7 +157,7 @@ export function LinkHistory({
 
                   <button
                     type="button"
-                    onClick={() => void downloadQrPng(fullUrl, item.code)}
+                    onClick={() => void handleDownloadQr(item)}
                     aria-label={`Unduh QR ${displayUrl}`}
                     className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-sky-300/30 hover:bg-white/[0.08] hover:text-white"
                   >
