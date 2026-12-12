@@ -24,8 +24,11 @@ Edge menerima manifest Chrome yang sama. Perbedaan yang mungkin muncul saat uji 
 
 ## Cara memakai
 
-- Klik ikon Ringkas: URL tab aktif yang sedang dibuka (http/https) terisi otomatis. Halaman khusus browser seperti pengaturan tidak bisa dibaca; tempel tautan secara manual.
-- Mau alias sendiri? Centang **Pakai nama alias sendiri**, isi aliasnya, lalu klik **Ringkas**.
+- Klik ikon Ringkas sekali: URL tab aktif yang sedang dibuka (http/https) terisi otomatis, langsung diringkas, dan hasilnya langsung tersalin ke clipboard sebagai teks tampil tanpa `https://` (mis. `rks.biz.id/abc123`) — siap ditempel ke WhatsApp. Halaman khusus browser seperti pengaturan tidak bisa dibaca; tempel tautan secara manual.
+- Sakelar **Salin otomatis setelah diringkas** (default aktif, tersimpan di perangkat) mengendalikan perilaku itu. Matikan sakelarnya bila ingin alur lama: URL terisi otomatis, lalu klik **Ringkas** dan **Salin** secara manual. Sakelar juga berlaku untuk hasil klik **Ringkas** manual.
+- Bila URL yang sama persis sudah ada di riwayat extension, hasilnya dipakai ulang dari riwayat tanpa permintaan API baru (tetap disalin otomatis bila sakelar aktif). Menghapus item riwayat membuat URL itu diringkas baru lagi bila diminta. Catatan hasil dari riwayat diberi keterangan kecil di popup.
+- Mengubah teks URL setelah hasil tampil akan menghapus panel hasil lama, supaya hasil tidak tertukar dengan URL baru.
+- Mau alias sendiri? Centang **Pakai nama alias sendiri**, isi aliasnya, lalu klik **Ringkas**. Permintaan dengan alias tidak memakai cache riwayat.
 - Hasil tampil tanpa `https://` (mis. `rks.biz.id/abc123`), persis seperti website. Tombol **Salin** menyalin teks tampil itu; tombol kecil **Lengkap** menyalin versi `https://...`; tombol **Buka** membuka tautan penuh.
 - Klik kanan di halaman: **Ringkas halaman ini**. Klik kanan pada link: **Ringkas link ini**. Popup akan terbuka dengan URL tersebut terisi.
 - Riwayat ringkasan terakhir (maksimum 8) tersimpan di perangkat ini, lengkap dengan tombol Salin / Lengkap / Buka / Hapus dan tombol **Bersihkan**.
@@ -63,7 +66,8 @@ Tidak ada izin untuk membaca isi semua halaman, tidak ada akses ke data selain U
 ## Batasan
 
 - Fallback menu konteks: bila browser tidak mengizinkan popup dibuka otomatis dari menu klik kanan, extension membuka tab `https://rks.biz.id/` (URL yang tadi ingin diringkas tidak ikut terbawa ke website; tempel manual di sana). Ini perilaku bawaan keterbatasan API browser, bukan preferensi.
-- Batas laju sama dengan website: 10 permintaan per 10 menit per alamat IP. Dari extension pun akan kena batas yang sama; pesan error dari server ditampilkan apa adanya bila itu terjadi.
+- Batas laju sama dengan website: 10 permintaan per 10 menit per alamat IP. Dari extension pun akan kena batas yang sama; pesan error dari server ditampilkan apa adanya bila itu terjadi. URL yang sudah ada di riwayat extension tidak memakan kuota ini karena tidak ada permintaan baru.
+- Salin otomatis bergantung pada izin clipboard browser pada popup yang baru dibuka. Kebanyakan browser mengizinkannya segera setelah klik ikon, tetapi bila browser menolak, extension tidak mengklaim tersalin: hasil tetap tampil dan tombol **Salin** manual bisa dipakai.
 - Alias mengikuti aturan website: 3-32 karakter huruf/angka/tanda hubung/garis bawah, dan tidak boleh memakai kata sistem (`api`, `favicon.ico`, `favicon.svg`, `logo-ringkas-lockup.png`, `robots.txt`, `sitemap.xml`).
 - Popup tidak bisa membaca URL halaman khusus browser (`chrome://`, `edge://`, `about:`, halaman pengaturan). Tempel tautan secara manual untuk kasus seperti itu.
 
