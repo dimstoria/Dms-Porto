@@ -1,10 +1,27 @@
 import type {VercelRequest, VercelResponse} from '@vercel/node';
 import {findLinkByCode} from '../lib/db.js';
+import {checkStatsRateLimit, rateLimitHeaders, rateLimitMessage} from '../lib/rate-limit.js';
 import {isValidShortCode} from '../lib/shorten.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
   if (req.method !== 'GET') {
     res.status(405).json({ok: false, error: 'Method not allowed.'});
+    return;
+  }
+
+  try {
+    const limit = await checkStatsRateLimit(req.headers ?? {});
+    for (const [name, value] of Object.entries(rateLimitHeaders(limit))) {
+      res.setHeader(name, value);
+    }
+    if (!limit.allowed) {
+      res.setHeader('Retry-After', String(limit.retryAfterSeconds));
+      res.status(429).json({ok: false, error: rateLimitMessage(limit)});
+      return;
+    }
+  } catch (err) {
+    console.error('Stats rate limit check failed:', err);
+    res.status(500).json({ok: false, error: 'Gagal memuat statistik tautan.'});
     return;
   }
 
@@ -17,6 +34,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
   try {
     const link = await findLinkByCode(code);
     if (!link) {
+      res.setHeader('Cache-Control', 'public, max-age=30, s-maxage=30');
       res.status(404).json({ok: false, error: 'Tautan tidak ditemukan.'});
       return;
     }
@@ -26,7 +44,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       ok: true,
       code: link.code,
       clicks: link.clicks,
-      createdAt: link.createdAt,
     });
   } catch (err) {
     console.error(err);

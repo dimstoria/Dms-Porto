@@ -13,6 +13,9 @@
     'favicon.ico',
     'favicon.svg',
     'logo-ringkas-lockup.png',
+    'logo-ringkas-lockup.svg',
+    'og-image.png',
+    'report-abuse',
     'robots.txt',
     'sitemap.xml',
   ]);
@@ -155,17 +158,25 @@
     return parseApiResponse(status, data);
   }
 
-  /* Kunci storage untuk sakelar salin otomatis pada popup. */
+  /* Kunci storage untuk preferensi salin otomatis & ringkas otomatis pada popup. */
   var SETTINGS_KEY = 'ringkasExtSettings:v1';
-  var DEFAULT_SETTINGS = { autoCopy: true };
+  var DEFAULT_SETTINGS = { autoCopy: true, autoShorten: false };
 
-  /* Parsing settings dari storage: nilai korup/hilang kembali ke default (aktif).
-     Hanya boolean sejati yang dihormati; tipe lain dianggap belum disetel. */
+  /* Parsing settings dari storage: nilai korup/hilang kembali ke default
+     (autoCopy aktif, autoShorten nonaktif agar membuka popup tidak langsung
+     memakai kuota). Hanya boolean sejati yang dihormati. */
   function parseSettings(raw) {
-    if (raw && typeof raw === 'object' && !Array.isArray(raw) && typeof raw.autoCopy === 'boolean') {
-      return { autoCopy: raw.autoCopy };
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      return {
+        autoCopy: typeof raw.autoCopy === 'boolean' ? raw.autoCopy : DEFAULT_SETTINGS.autoCopy,
+        autoShorten:
+          typeof raw.autoShorten === 'boolean' ? raw.autoShorten : DEFAULT_SETTINGS.autoShorten,
+      };
     }
-    return { autoCopy: DEFAULT_SETTINGS.autoCopy };
+    return {
+      autoCopy: DEFAULT_SETTINGS.autoCopy,
+      autoShorten: DEFAULT_SETTINGS.autoShorten,
+    };
   }
 
   function normalizeSettings(raw) {

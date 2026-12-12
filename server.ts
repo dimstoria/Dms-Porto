@@ -4,25 +4,48 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import type {ViteDevServer} from 'vite';
-import {findLinkByCode, incrementClicks} from './lib/db.js';
-import {checkRateLimit, rateLimitMessage} from './lib/rate-limit.js';
-import {createShortLink, isValidHttpUrl, isValidShortCode, ShortenError} from './lib/shorten.js';
+import {checkUrlAbuse} from './lib/abuse.js';
+import {findLinkByCode, incrementClicks, insertAbuseReport} from './lib/db.js';
+import {NOT_FOUND_HEADERS, NOT_FOUND_HTML} from './lib/not-found.js';
+import {
+  checkAbuseReportRateLimit,
+  checkRateLimit,
+  checkStatsRateLimit,
+  hashClientKey,
+  peekRateLimit,
+  rateLimitHeaders,
+  rateLimitMessage,
+} from './lib/rate-limit.js';
+import {
+  isAllowedRedirectMethod,
+  REDIRECT_CACHE_CONTROL,
+  shouldCountClick,
+} from './lib/redirect-helper.js';
+import {
+  extractReportedCode,
+  isValidAbuseReason,
+  renderReportAbuseHtml,
+} from './lib/report-abuse.js';
+import {isReservedCode} from './lib/reserved-codes.js';
+import {getSecurityHeaders} from './lib/security-headers.js';
+import {
+  createShortLink,
+  isValidCustomCode,
+  isValidHttpUrl,
+  isValidShortCode,
+  ShortenError,
+} from './lib/shorten.js';
 import {getTrustProxyHops, resolveExpressClientIp} from './lib/trust-proxy.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
+const HOST = process.env.HOST?.trim() || '127.0.0.1';
 
-// Single-segment paths that are never short codes — skip the DB lookup and
-// let the request fall through to static/SPA handling instead.
-const RESERVED_PATH_SEGMENTS = new Set([
-  'api',
-  'favicon.ico',
-  'robots.txt',
-  'sitemap.xml',
-]);
-
+// Single-segment paths that belong to Vite dev internals or static files — skip
+// DB lookup and let static/Vite middleware handle them.
 function isShortCodeCandidate(segment: string): boolean {
-  if (RESERVED_PATH_SEGMENTS.has(segment)) return false;
+  if (isReservedCode(segment)) return false;
+  if (segment === 'src' || segment === 'assets' || segment === 'node_modules') return false;
   if (segment.startsWith('@')) return false; // Vite dev client paths (@vite, @react-refresh, ...)
   if (segment.includes('.')) return false; // static files (robots.txt, anything.ext)
   return true;
@@ -34,21 +57,57 @@ function resolveBaseUrl(req: Request): string {
   return `${req.protocol}://${req.get('host') || `localhost:${PORT}`}`;
 }
 
-function injectCanonicalMetadata(html: string, req: Request): string {
-  const baseUrl = resolveBaseUrl(req);
-  return html.replaceAll('https://your-domain.com/', `${baseUrl}/`);
+function sendNotFound(res: Response): void {
+  res.set(NOT_FOUND_HEADERS);
+  res.status(404).send(NOT_FOUND_HTML);
+}
+
+function wantsJson(req: Request): boolean {
+  const accept = String(req.headers.accept ?? '');
+  const contentType = String(req.headers['content-type'] ?? '');
+  return (
+    contentType.includes('application/json') ||
+    (accept.includes('application/json') && !accept.includes('text/html'))
+  );
 }
 
 async function startServer(): Promise<void> {
   const app = express();
+  const isProd = process.env.NODE_ENV === 'production';
+
+  app.disable('x-powered-by');
   app.set('trust proxy', getTrustProxyHops());
+  app.use((_req: Request, res: Response, next: NextFunction) => {
+    res.set(getSecurityHeaders(isProd));
+    next();
+  });
   app.use(express.json({limit: '100kb'}));
+  app.use(express.urlencoded({extended: false, limit: '20kb'}));
 
   app.get('/api/health', (_req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
     res.json({ok: true, service: 'ringkas'});
   });
 
   app.get('/api/stats', async (req: Request, res: Response) => {
+    try {
+      const limit = await checkStatsRateLimit(
+        req.headers,
+        process.env,
+        resolveExpressClientIp(req),
+      );
+      res.set(rateLimitHeaders(limit));
+      if (!limit.allowed) {
+        res.setHeader('Retry-After', String(limit.retryAfterSeconds));
+        res.status(429).json({ok: false, error: rateLimitMessage(limit)});
+        return;
+      }
+    } catch (err) {
+      console.error('Stats rate limit check failed:', err);
+      res.status(500).json({ok: false, error: 'Gagal memuat statistik tautan.'});
+      return;
+    }
+
     const code = typeof req.query.code === 'string' ? req.query.code.trim() : '';
     if (!code || !isValidShortCode(code)) {
       res.status(400).json({ok: false, error: 'Kode tautan tidak valid.'});
@@ -58,6 +117,7 @@ async function startServer(): Promise<void> {
     try {
       const link = await findLinkByCode(code);
       if (!link) {
+        res.setHeader('Cache-Control', 'public, max-age=30, s-maxage=30');
         res.status(404).json({ok: false, error: 'Tautan tidak ditemukan.'});
         return;
       }
@@ -66,7 +126,6 @@ async function startServer(): Promise<void> {
         ok: true,
         code: link.code,
         clicks: link.clicks,
-        createdAt: link.createdAt,
       });
     } catch (err) {
       console.error(err);
@@ -75,22 +134,6 @@ async function startServer(): Promise<void> {
   });
 
   app.post('/api/shorten', async (req: Request, res: Response) => {
-    try {
-      const limit = await checkRateLimit(req.headers, process.env, resolveExpressClientIp(req));
-      if (!limit.allowed) {
-        res.setHeader('Retry-After', String(limit.retryAfterSeconds));
-        res.status(429).json({ok: false, error: rateLimitMessage(limit)});
-        return;
-      }
-    } catch (err) {
-      console.error('Rate limit check failed:', err);
-      res.status(500).json({
-        ok: false,
-        error: 'Belum berhasil membuat link karena kendala koneksi atau server. Silakan coba lagi.',
-      });
-      return;
-    }
-
     const body = (req.body || {}) as {url?: unknown; customCode?: unknown};
     const url = typeof body.url === 'string' ? body.url.trim() : '';
     const customCodeRaw = typeof body.customCode === 'string' ? body.customCode.trim() : '';
@@ -103,8 +146,56 @@ async function startServer(): Promise<void> {
       return;
     }
 
+    if (customCodeRaw && !isValidCustomCode(customCodeRaw)) {
+      res.status(400).json({
+        ok: false,
+        error:
+          'Alias harus berisi 3-32 karakter berupa huruf, angka, tanda hubung (-), atau garis bawah (_), dan bukan kata sistem.',
+      });
+      return;
+    }
+
+    const clientIp = resolveExpressClientIp(req);
+    let currentLimit;
+    try {
+      currentLimit = await peekRateLimit(req.headers, process.env, clientIp);
+      if (!currentLimit.allowed) {
+        res.set(rateLimitHeaders(currentLimit));
+        res.setHeader('Retry-After', String(currentLimit.retryAfterSeconds));
+        res.status(429).json({ok: false, error: rateLimitMessage(currentLimit)});
+        return;
+      }
+    } catch (err) {
+      console.error('Rate limit check failed:', err);
+      res.status(500).json({
+        ok: false,
+        error: 'Belum berhasil membuat link karena kendala koneksi atau server. Silakan coba lagi.',
+      });
+      return;
+    }
+
+    const abuse = await checkUrlAbuse(url);
+    if (!abuse.allowed) {
+      res.status(400).json({
+        ok: false,
+        error: abuse.reason || 'URL tujuan tidak diizinkan oleh kebijakan keamanan Ringkas.',
+      });
+      return;
+    }
+
     try {
       const link = await createShortLink(url, customCodeRaw || undefined);
+      let updatedLimit = {
+        ...currentLimit,
+        remaining: Math.max(0, currentLimit.remaining - 1),
+      };
+      try {
+        updatedLimit = await checkRateLimit(req.headers, process.env, clientIp);
+      } catch (err) {
+        console.error('Failed to record rate limit hit:', err);
+      }
+      res.set(rateLimitHeaders(updatedLimit));
+
       const baseUrl = resolveBaseUrl(req);
       res.status(201).json({
         ok: true,
@@ -125,13 +216,91 @@ async function startServer(): Promise<void> {
     }
   });
 
+  app.get(['/report-abuse', '/api/report-abuse'], (req: Request, res: Response) => {
+    const code = typeof req.query.code === 'string' ? extractReportedCode(req.query.code) : '';
+    res
+      .status(200)
+      .set({
+        'Content-Type': 'text/html; charset=utf-8',
+        'X-Robots-Tag': 'noindex',
+        'Cache-Control': 'no-store',
+      })
+      .send(renderReportAbuseHtml({status: 'form', code}));
+  });
+
+  app.post('/api/report-abuse', async (req: Request, res: Response) => {
+    const jsonMode = wantsJson(req);
+    const clientIp = resolveExpressClientIp(req);
+
+    try {
+      const limit = await checkAbuseReportRateLimit(req.headers, process.env, clientIp);
+      if (!limit.allowed) {
+        const msg = rateLimitMessage(limit);
+        res.setHeader('Retry-After', String(limit.retryAfterSeconds));
+        if (jsonMode) res.status(429).json({ok: false, error: msg});
+        else res.status(429).type('html').send(renderReportAbuseHtml({status: 'error', message: msg}));
+        return;
+      }
+    } catch (err) {
+      console.error('Abuse report rate limit failed:', err);
+      const msg = 'Laporan belum dapat diproses saat ini. Silakan coba lagi sebentar lagi.';
+      if (jsonMode) res.status(500).json({ok: false, error: msg});
+      else res.status(500).type('html').send(renderReportAbuseHtml({status: 'error', message: msg}));
+      return;
+    }
+
+    const body = (req.body || {}) as {code?: unknown; reason?: unknown; details?: unknown};
+    const rawCode = typeof body.code === 'string' ? body.code : '';
+    const code = extractReportedCode(rawCode);
+    const reason = typeof body.reason === 'string' ? body.reason.trim().toLowerCase() : '';
+    const details = typeof body.details === 'string' ? body.details.trim().slice(0, 500) : '';
+
+    if (!code || !isValidShortCode(code)) {
+      const msg = 'Masukkan tautan rks.biz.id atau kode tautan pendek yang valid (3-32 karakter).';
+      if (jsonMode) res.status(400).json({ok: false, error: msg});
+      else res.status(400).type('html').send(renderReportAbuseHtml({status: 'error', message: msg, code: rawCode}));
+      return;
+    }
+
+    if (!isValidAbuseReason(reason)) {
+      const msg = 'Pilih jenis penyalahgunaan yang tersedia.';
+      if (jsonMode) res.status(400).json({ok: false, error: msg});
+      else res.status(400).type('html').send(renderReportAbuseHtml({status: 'error', message: msg, code}));
+      return;
+    }
+
+    try {
+      const reporterKey = hashClientKey(clientIp, 'abuse');
+      await insertAbuseReport(code, reason, details, reporterKey);
+      const okMsg = `Laporan untuk rks.biz.id/${code} diterima. Terima kasih sudah membantu menjaga Ringkas tetap aman.`;
+      if (jsonMode) res.status(201).json({ok: true, message: okMsg});
+      else res.status(201).type('html').send(renderReportAbuseHtml({status: 'success', message: okMsg}));
+    } catch (err) {
+      console.error('Failed to store abuse report:', err);
+      const msg = 'Laporan belum dapat disimpan saat ini. Silakan coba lagi.';
+      if (jsonMode) res.status(500).json({ok: false, error: msg});
+      else res.status(500).type('html').send(renderReportAbuseHtml({status: 'error', message: msg, code}));
+    }
+  });
+
   // Short-link redirect — checked before static/SPA handling so a real
-  // Vite dev asset request is never shadowed by a DB lookup, and so a
-  // SPA fallback never swallows a valid redirect first.
-  app.get('/:code', async (req: Request, res: Response, next: NextFunction) => {
+  // Vite dev asset request is never shadowed by a DB lookup, and unknown
+  // single-segment codes answer 404 just like Vercel production.
+  app.all('/:code', async (req: Request, res: Response, next: NextFunction) => {
     const {code} = req.params;
     if (!isShortCodeCandidate(code)) {
       next();
+      return;
+    }
+
+    if (!isAllowedRedirectMethod(req.method)) {
+      res.setHeader('Allow', 'GET, HEAD');
+      res.status(405).send('Method not allowed.');
+      return;
+    }
+
+    if (!isValidShortCode(code)) {
+      sendNotFound(res);
       return;
     }
 
@@ -145,28 +314,29 @@ async function startServer(): Promise<void> {
     }
 
     if (!link) {
-      next();
+      sendNotFound(res);
       return;
     }
 
-    try {
-      await incrementClicks(code);
-    } catch (err) {
-      console.error('Failed to increment clicks:', err);
+    if (shouldCountClick(req.method, req.headers, link.code, resolveExpressClientIp(req))) {
+      try {
+        await incrementClicks(link.code);
+      } catch (err) {
+        console.error('Failed to increment clicks:', err);
+      }
     }
 
-    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Cache-Control', REDIRECT_CACHE_CONTROL);
     res.redirect(302, link.originalUrl);
   });
 
-  const isProd = process.env.NODE_ENV === 'production';
   let vite: ViteDevServer | undefined;
 
   if (!isProd) {
     const {createServer: createViteServer} = await import('vite');
     vite = await createViteServer({
       server: {middlewareMode: true},
-      appType: 'spa',
+      appType: 'custom',
     });
     app.use(vite.middlewares);
   } else {
@@ -174,11 +344,7 @@ async function startServer(): Promise<void> {
     app.use(express.static(distDir, {index: false}));
   }
 
-  app.use(async (req: Request, res: Response, next: NextFunction) => {
-    if (req.path.startsWith('/api/')) {
-      next();
-      return;
-    }
+  app.get(['/', '/index.html'], async (req: Request, res: Response, next: NextFunction) => {
     try {
       const indexPath = isProd
         ? path.join(path.resolve(__dirname, 'dist'), 'index.html')
@@ -189,18 +355,23 @@ async function startServer(): Promise<void> {
       }
       const rawHtml = fs.readFileSync(indexPath, 'utf8');
       const html = isProd ? rawHtml : await vite!.transformIndexHtml(req.originalUrl, rawHtml);
-      res
-        .status(200)
-        .set({'Content-Type': 'text/html; charset=utf-8'})
-        .end(injectCanonicalMetadata(html, req));
+      res.status(200).set({'Content-Type': 'text/html; charset=utf-8'}).end(html);
     } catch (err) {
       if (!isProd) vite!.ssrFixStacktrace(err as Error);
       next(err);
     }
   });
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Ringkas server running at http://0.0.0.0:${PORT}`);
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    if (req.path.startsWith('/api/')) {
+      next();
+      return;
+    }
+    sendNotFound(res);
+  });
+
+  app.listen(PORT, HOST, () => {
+    console.log(`Ringkas server running at http://${HOST}:${PORT}`);
   });
 }
 

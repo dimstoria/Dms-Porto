@@ -1,6 +1,7 @@
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 
 const db = vi.hoisted(() => ({
+  getRateLimit: vi.fn(),
   incrementRateLimit: vi.fn(),
   cleanupExpiredRateLimits: vi.fn(),
   RATE_LIMIT_CLEANUP_BATCH_SIZE: 500,
@@ -11,11 +12,13 @@ vi.mock('./db.js', () => db);
 
 import {
   checkRateLimit,
+  checkStatsRateLimit,
   evaluateRateLimit,
   getClientIp,
   getRateLimitConfig,
   hashClientKey,
   normalizeIp,
+  peekRateLimit,
   RATE_LIMIT_CLEANUP_BATCH_SIZE,
   RATE_LIMIT_CLEANUP_MAX_ROWS,
   rateLimitCleanupAgeSeconds,
@@ -98,8 +101,8 @@ describe('hashClientKey', () => {
 });
 
 describe('getRateLimitConfig', () => {
-  it('uses 10 requests per 10 minutes by default', () => {
-    expect(getRateLimitConfig({})).toEqual({max: 10, windowSeconds: 600});
+  it('uses 20 requests per 10 minutes by default', () => {
+    expect(getRateLimitConfig({})).toEqual({max: 20, windowSeconds: 600});
   });
 
   it('reads overrides from env and ignores invalid values', () => {
@@ -108,7 +111,7 @@ describe('getRateLimitConfig', () => {
     ).toEqual({max: 25, windowSeconds: 120});
     expect(
       getRateLimitConfig({RATE_LIMIT_MAX: '0', RATE_LIMIT_WINDOW_MINUTES: 'abc'}),
-    ).toEqual({max: 10, windowSeconds: 600});
+    ).toEqual({max: 20, windowSeconds: 600});
   });
 
   it('clamps a fractional max of 0.5 up to one request instead of zero', () => {
@@ -199,5 +202,29 @@ describe('checkRateLimit', () => {
   it('propagates database errors so the caller can answer with a server error', async () => {
     db.incrementRateLimit.mockRejectedValue(new Error('db down'));
     await expect(checkRateLimit({'x-real-ip': '203.0.113.10'}, {})).rejects.toThrow('db down');
+  });
+
+  it('isolates stats rate limit keys from shorten rate limit keys', async () => {
+    db.incrementRateLimit.mockResolvedValue({
+      count: 1,
+      windowStart: new Date('2026-12-12T10:00:00.000Z'),
+    });
+
+    await checkStatsRateLimit({'x-forwarded-for': '203.0.113.9'}, {});
+    const [statsKey, windowSeconds] = db.incrementRateLimit.mock.calls[0];
+    expect(statsKey).not.toBe(hashClientKey('203.0.113.9'));
+    expect(statsKey).toBe(hashClientKey('203.0.113.9', 'stats'));
+    expect(windowSeconds).toBe(60);
+  });
+
+  it('peeks without incrementing and blocks when already at max', async () => {
+    db.getRateLimit.mockResolvedValue({
+      count: 20,
+      windowStart: new Date('2026-12-12T10:00:00.000Z'),
+    });
+
+    const decision = await peekRateLimit({'x-forwarded-for': '203.0.113.9'}, {});
+    expect(decision.allowed).toBe(false);
+    expect(db.incrementRateLimit).not.toHaveBeenCalled();
   });
 });

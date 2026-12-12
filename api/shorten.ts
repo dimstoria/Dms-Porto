@@ -1,6 +1,17 @@
 import type {VercelRequest, VercelResponse} from '@vercel/node';
-import {checkRateLimit, rateLimitMessage} from '../lib/rate-limit.js';
-import {createShortLink, isValidHttpUrl, ShortenError} from '../lib/shorten.js';
+import {checkUrlAbuse} from '../lib/abuse.js';
+import {
+  checkRateLimit,
+  peekRateLimit,
+  rateLimitHeaders,
+  rateLimitMessage,
+} from '../lib/rate-limit.js';
+import {
+  createShortLink,
+  isValidCustomCode,
+  isValidHttpUrl,
+  ShortenError,
+} from '../lib/shorten.js';
 
 function resolveBaseUrl(req: VercelRequest): string {
   const envUrl = process.env.APP_URL?.trim();
@@ -10,25 +21,15 @@ function resolveBaseUrl(req: VercelRequest): string {
   return `${proto}://${host}`;
 }
 
+function applyHeaders(res: VercelResponse, headers: Record<string, string>): void {
+  for (const [name, value] of Object.entries(headers)) {
+    res.setHeader(name, value);
+  }
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
   if (req.method !== 'POST') {
     res.status(405).json({ok: false, error: 'Method not allowed.'});
-    return;
-  }
-
-  try {
-    const limit = await checkRateLimit(req.headers);
-    if (!limit.allowed) {
-      res.setHeader('Retry-After', String(limit.retryAfterSeconds));
-      res.status(429).json({ok: false, error: rateLimitMessage(limit)});
-      return;
-    }
-  } catch (err) {
-    console.error('Rate limit check failed:', err);
-    res.status(500).json({
-      ok: false,
-      error: 'Belum berhasil membuat link karena kendala koneksi atau server. Silakan coba lagi.',
-    });
     return;
   }
 
@@ -44,8 +45,55 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
     return;
   }
 
+  if (customCodeRaw && !isValidCustomCode(customCodeRaw)) {
+    res.status(400).json({
+      ok: false,
+      error:
+        'Alias harus berisi 3-32 karakter berupa huruf, angka, tanda hubung (-), atau garis bawah (_), dan bukan kata sistem.',
+    });
+    return;
+  }
+
+  let currentLimit;
+  try {
+    currentLimit = await peekRateLimit(req.headers);
+    if (!currentLimit.allowed) {
+      applyHeaders(res, rateLimitHeaders(currentLimit));
+      res.setHeader('Retry-After', String(currentLimit.retryAfterSeconds));
+      res.status(429).json({ok: false, error: rateLimitMessage(currentLimit)});
+      return;
+    }
+  } catch (err) {
+    console.error('Rate limit check failed:', err);
+    res.status(500).json({
+      ok: false,
+      error: 'Belum berhasil membuat link karena kendala koneksi atau server. Silakan coba lagi.',
+    });
+    return;
+  }
+
+  const abuse = await checkUrlAbuse(url);
+  if (!abuse.allowed) {
+    res.status(400).json({
+      ok: false,
+      error: abuse.reason || 'URL tujuan tidak diizinkan oleh kebijakan keamanan Ringkas.',
+    });
+    return;
+  }
+
   try {
     const link = await createShortLink(url, customCodeRaw || undefined);
+    let updatedLimit = {
+      ...currentLimit,
+      remaining: Math.max(0, currentLimit.remaining - 1),
+    };
+    try {
+      updatedLimit = await checkRateLimit(req.headers);
+    } catch (err) {
+      console.error('Failed to record rate limit hit:', err);
+    }
+    applyHeaders(res, rateLimitHeaders(updatedLimit));
+
     const baseUrl = resolveBaseUrl(req);
     res.status(201).json({
       ok: true,

@@ -50,6 +50,8 @@ test('validasi alias: yang sah lolos, reserved dan bentuk invalid ditolak', () =
   assert.equal(lib.isValidClientAlias('favicon.ico'), false);
   assert.equal(lib.isValidClientAlias('favicon.svg'), false);
   assert.equal(lib.isValidClientAlias('robots.txt'), false);
+  assert.equal(lib.isValidClientAlias('report-abuse'), false);
+  assert.equal(lib.isValidClientAlias('logo-ringkas-lockup.svg'), false);
   assert.equal(lib.isValidClientAlias('ab'), false);
   assert.equal(lib.isValidClientAlias('a'.repeat(33)), false);
   assert.equal(lib.isValidClientAlias('ada spasi'), false);
@@ -148,17 +150,17 @@ test('shortenWithFetch meneruskan error server dan menangani gagal jaringan', as
   assert.match(offline.error, /Tidak dapat terhubung/);
 });
 
-test('parseSettings: default aktif, nilai boolean dihormati, korup kembali ke default', () => {
-  assert.deepEqual(lib.parseSettings(undefined), { autoCopy: true });
-  assert.deepEqual(lib.parseSettings(null), { autoCopy: true });
-  assert.deepEqual(lib.parseSettings({}), { autoCopy: true });
-  assert.deepEqual(lib.parseSettings('korup'), { autoCopy: true });
-  assert.deepEqual(lib.parseSettings([]), { autoCopy: true });
-  assert.deepEqual(lib.parseSettings({ autoCopy: false }), { autoCopy: false });
-  assert.deepEqual(lib.parseSettings({ autoCopy: true }), { autoCopy: true });
-  assert.deepEqual(lib.parseSettings({ autoCopy: 'false' }), { autoCopy: true });
+test('parseSettings: autoCopy default aktif, autoShorten default nonaktif, nilai korup kembali ke default', () => {
+  assert.deepEqual(lib.parseSettings(undefined), { autoCopy: true, autoShorten: false });
+  assert.deepEqual(lib.parseSettings(null), { autoCopy: true, autoShorten: false });
+  assert.deepEqual(lib.parseSettings({}), { autoCopy: true, autoShorten: false });
+  assert.deepEqual(lib.parseSettings('korup'), { autoCopy: true, autoShorten: false });
+  assert.deepEqual(lib.parseSettings([]), { autoCopy: true, autoShorten: false });
+  assert.deepEqual(lib.parseSettings({ autoCopy: false }), { autoCopy: false, autoShorten: false });
+  assert.deepEqual(lib.parseSettings({ autoCopy: true, autoShorten: true }), { autoCopy: true, autoShorten: true });
+  assert.deepEqual(lib.parseSettings({ autoCopy: 'false', autoShorten: 'true' }), { autoCopy: true, autoShorten: false });
   assert.equal(lib.SETTINGS_KEY, 'ringkasExtSettings:v1');
-  assert.deepEqual(lib.DEFAULT_SETTINGS, { autoCopy: true });
+  assert.deepEqual(lib.DEFAULT_SETTINGS, { autoCopy: true, autoShorten: false });
 });
 
 test('normalizeUrlForCache menyamakan host dan port bawaan, membedakan path/query/protokol', () => {

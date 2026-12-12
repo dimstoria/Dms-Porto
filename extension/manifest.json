@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Ringkas",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Ringkas tautan panjang menjadi rks.biz.id langsung dari Chrome atau Edge, tanpa membuka website.",
   "minimum_chrome_version": "88",
   "icons": {
@@ -23,6 +23,6 @@
   "background": {
     "service_worker": "background.js"
   },
-  "permissions": ["activeTab", "storage", "contextMenus"],
+  "permissions": ["activeTab", "storage", "contextMenus", "clipboardWrite"],
   "host_permissions": ["https://rks.biz.id/*"]
 }

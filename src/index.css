@@ -25,12 +25,12 @@
   --color-border-strong: #a1a1aa;
   --color-accent: #52525b;
   --color-accent-strong: #18181b;
-  --color-error: #e11d48;
-  --color-error-bg: rgba(225, 29, 72, 0.12);
-  --color-error-border: rgba(251, 113, 133, 0.32);
-  --color-success: #059669;
-  --color-success-bg: rgba(16, 185, 129, 0.12);
-  --color-success-border: rgba(110, 231, 183, 0.28);
+  --color-error: #be123c;
+  --color-error-bg: rgba(225, 29, 72, 0.1);
+  --color-error-border: rgba(225, 29, 72, 0.28);
+  --color-success: #047857;
+  --color-success-bg: rgba(16, 185, 129, 0.1);
+  --color-success-border: rgba(4, 120, 87, 0.28);
 }
 
 @layer base {
@@ -60,68 +60,22 @@
   }
 }
 
-/* Signature Luminous Horizon Light Beam */
-.horizon-wrapper {
+/* Clean static hero backdrop without muddy blur filters or infinite animations */
+.rks-hero-surface {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
-}
-
-.horizon-glow-outer {
-  position: absolute;
-  left: 50%;
-  top: 66%;
-  transform: translate(-50%, -50%);
-  width: 150%;
-  height: 440px;
-  background:
-    radial-gradient(
-      ellipse 68% 36% at 50% 54%,
-      rgba(24, 24, 27, 0.16) 0%,
-      rgba(63, 63, 70, 0.1) 22%,
-      rgba(113, 113, 122, 0.06) 48%,
-      rgba(161, 161, 170, 0.03) 68%,
-      rgba(255, 255, 255, 0) 85%
-    ),
-    radial-gradient(
-      ellipse 46% 52% at 6% 42%,
-      rgba(63, 63, 70, 0.08) 0%,
-      rgba(113, 113, 122, 0.04) 40%,
-      rgba(255, 255, 255, 0) 75%
-    ),
-    radial-gradient(
-      ellipse 46% 52% at 94% 42%,
-      rgba(63, 63, 70, 0.08) 0%,
-      rgba(113, 113, 122, 0.04) 40%,
-      rgba(255, 255, 255, 0) 75%
-    );
-  filter: blur(22px);
-  pointer-events: none;
-  z-index: -2;
-  will-change: transform, opacity;
-}
-
-/* === 1. HERO: BREATHING HORIZON & STAGGER REVEAL === */
-.rks-horizon-glow {
-  will-change: transform, opacity;
-  animation: rksHorizonBreathe 8s ease-in-out infinite alternate;
-}
-
-@keyframes rksHorizonBreathe {
-  0% {
-    opacity: 0.88;
-    transform: translate(-50%, -50%) scale(1);
-  }
-  100% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1.04);
-  }
+  background: radial-gradient(
+    ellipse 78% 46% at 50% 0%,
+    rgba(24, 24, 27, 0.045) 0%,
+    rgba(24, 24, 27, 0.015) 45%,
+    rgba(255, 255, 255, 0) 76%
+  );
 }
 
 .rks-hero-stagger {
   opacity: 0;
-  transform: translateY(12px);
-  animation: rksFadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transform: translateY(10px);
+  animation: rksFadeSlideUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   animation-delay: var(--stagger-delay, 0ms);
 }
 
@@ -130,44 +84,6 @@
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-.horizon-core-beam {
-  position: absolute;
-  left: 50%;
-  top: 67%;
-  transform: translate(-50%, -50%);
-  width: 125%;
-  height: 110px;
-  background: radial-gradient(
-    ellipse 62% 44% at 50% 50%,
-    rgba(24, 24, 27, 0.14) 0%,
-    rgba(63, 63, 70, 0.08) 35%,
-    rgba(113, 113, 122, 0.03) 70%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  filter: blur(16px);
-  pointer-events: none;
-  z-index: -1;
-}
-
-.horizon-arc-shadow {
-  position: absolute;
-  left: 50%;
-  top: 72%;
-  transform: translateX(-50%);
-  width: 140%;
-  height: 360px;
-  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-  background: radial-gradient(
-    ellipse 65% 50% at 50% 10%,
-    rgba(255, 255, 255, 0.85) 0%,
-    rgba(255, 255, 255, 0.99) 52%,
-    #ffffff 85%
-  );
-  filter: blur(14px);
-  pointer-events: none;
-  z-index: -1;
 }
 
 /* Eyebrow Pill with Side Accents */
@@ -184,11 +100,11 @@
   border-radius: 9999px;
   background: #f4f4f5;
   border: 1px solid #e4e4e7;
-  font-size: 10px;
-  letter-spacing: 0.18em;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #52525b;
-  backdrop-filter: blur(8px);
+  color: #3f3f46;
   white-space: nowrap;
 }
 
@@ -197,7 +113,6 @@
   height: 4px;
   border-radius: 9999px;
   background: #18181b;
-  box-shadow: 0 0 6px rgba(24, 24, 27, 0.25);
 }
 
 .eyebrow-line {
@@ -218,12 +133,12 @@
   border: 1px solid var(--border-subtle);
   border-radius: 18px;
   transition:
-    border-color 0.25s ease,
-    transform 0.25s ease,
-    box-shadow 0.25s ease;
+    border-color 0.22s ease,
+    transform 0.22s ease,
+    box-shadow 0.22s ease;
 }
 
-/* Recessed Mockup Visual Pane with Top-Left Ethereal Spotlight */
+/* Recessed Mockup Visual Pane */
 .mockup-pane {
   position: relative;
   background: #fafafa;
@@ -240,11 +155,11 @@
   background:
     radial-gradient(
       circle at 12% 8%,
-      rgba(24, 24, 27, 0.07) 0%,
-      rgba(63, 63, 70, 0.03) 28%,
-      rgba(250, 250, 250, 0) 62%
+      rgba(24, 24, 27, 0.06) 0%,
+      rgba(63, 63, 70, 0.025) 30%,
+      rgba(250, 250, 250, 0) 64%
     ),
-    radial-gradient(circle at 85% 92%, rgba(24, 24, 27, 0.04) 0%, transparent 50%);
+    radial-gradient(circle at 85% 92%, rgba(24, 24, 27, 0.035) 0%, transparent 50%);
   pointer-events: none;
   z-index: 0;
 }
@@ -255,17 +170,16 @@
   background: linear-gradient(145deg, #ffffff, #fafafa);
   border: 1px solid #e4e4e7;
   box-shadow:
-    0 16px 32px rgba(24, 24, 27, 0.08),
+    0 12px 28px rgba(24, 24, 27, 0.07),
     inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(12px);
 }
 
-/* White Pill CTA */
+/* Primary Pill CTA */
 .btn-white-pill {
   background: #111111;
   color: #ffffff;
   border-radius: 9999px;
-  font-weight: 500;
+  font-weight: 600;
   transition:
     transform 0.18s ease,
     box-shadow 0.18s ease,
@@ -275,104 +189,81 @@
 .btn-white-pill:hover {
   background: #27272a;
   transform: translateY(-1px);
-  box-shadow: 0 8px 24px -6px rgba(17, 17, 17, 0.35);
+  box-shadow: 0 8px 22px -6px rgba(17, 17, 17, 0.3);
 }
 
-/* Floating pill shortener */
+/* Floating pill shortener with strong 2px focus-within ring */
 .rks-pill-wrap {
   --mx: 50%;
   --my: 50%;
   position: relative;
   border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid #d4d4d8;
-  box-shadow:
-    0 20px 44px -14px rgba(24, 24, 27, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 1);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+  background: #ffffff;
+  border: 1.5px solid #d4d4d8;
+  box-shadow: 0 16px 38px -16px rgba(24, 24, 27, 0.16);
   transition:
-    border-color 0.22s ease,
-    box-shadow 0.22s ease;
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.rks-pill-wrap::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1px;
-  background: radial-gradient(
-    180px circle at var(--mx) var(--my),
-    rgba(24, 24, 27, 0.45),
-    rgba(24, 24, 27, 0.1) 45%,
-    transparent 72%
-  );
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  opacity: 0;
-  transition: opacity 0.25s ease;
-  pointer-events: none;
-}
-
-.rks-pill-wrap:hover::before,
-.rks-pill-wrap:focus-within::before {
-  opacity: 1;
+.rks-pill-wrap:hover {
+  border-color: #a1a1aa;
 }
 
 .rks-pill-wrap:focus-within {
   border-color: #18181b;
   box-shadow:
-    0 22px 50px -12px rgba(24, 24, 27, 0.22),
-    0 0 36px -6px rgba(24, 24, 27, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 1);
+    0 0 0 2px #ffffff,
+    0 0 0 4px #18181b,
+    0 18px 40px -14px rgba(24, 24, 27, 0.2);
 }
 
 .rks-glass-chip {
-  background: rgba(255, 255, 255, 0.92);
+  background: #ffffff;
   border: 1px solid #e4e4e7;
-  box-shadow: 0 12px 32px -16px rgba(24, 24, 27, 0.18);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 8px 24px -16px rgba(24, 24, 27, 0.16);
 }
 
 .rks-chip-button {
   transition:
     border-color 0.2s ease,
-    color 0.2s ease;
+    color 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .rks-chip-button:hover {
   border-color: #a1a1aa;
+  background-color: #fafafa;
   color: #09090b;
+}
+
+.rks-alias-shell {
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 .rks-alias-shell:focus-within {
   border-color: #18181b;
+  box-shadow:
+    0 0 0 2px #ffffff,
+    0 0 0 4px #18181b;
 }
 
 .rks-result-card {
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid #e4e4e7;
-  box-shadow: 0 22px 48px -14px rgba(24, 24, 27, 0.18);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  background: #ffffff;
+  border: 1px solid #d4d4d8;
+  box-shadow: 0 20px 44px -18px rgba(24, 24, 27, 0.16);
 }
 
-/* === 2. FLOATING PILL: SMOOTH ALIAS DRAWER, SHIMMER & RESULT === */
+/* Smooth collapse, shimmer & result entrance */
 .rks-collapse {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
   transition:
-    grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.22s ease;
+    grid-template-rows 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
 }
 
 .rks-collapse.is-open {
@@ -396,11 +287,11 @@
   background: linear-gradient(
     110deg,
     transparent 25%,
-    rgba(255, 255, 255, 0.45) 50%,
+    rgba(255, 255, 255, 0.35) 50%,
     transparent 75%
   );
   transform: translateX(-100%);
-  animation: rksBtnShimmer 0.55s ease;
+  animation: rksBtnShimmer 0.6s ease;
 }
 
 @keyframes rksBtnShimmer {
@@ -410,13 +301,13 @@
 }
 
 .rks-result-enter {
-  animation: rksPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rksPopIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes rksPopIn {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.97);
+    transform: translateY(8px) scale(0.98);
   }
   to {
     opacity: 1;
@@ -424,13 +315,13 @@
   }
 }
 
-/* === 3. SCROLL REVEAL (METRICS BAR & CARDS) === */
+/* Scroll reveal */
 [data-rks-reveal] {
   opacity: 0;
-  transform: translateY(14px);
+  transform: translateY(12px);
   transition:
-    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
@@ -439,7 +330,7 @@
   transform: translateY(0);
 }
 
-/* === 4. USE-CASE FILTER: SLIDING ACTIVE PILL === */
+/* Use-case filter sliding active pill */
 .rks-filter-track {
   position: relative;
   display: inline-flex;
@@ -455,9 +346,9 @@
   border: 1px solid #d4d4d8;
   box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08);
   transition:
-    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.26s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
   z-index: 0;
 }
@@ -468,13 +359,13 @@
 }
 
 .rks-card-fade {
-  animation: rksCardAppear 0.26s ease-out backwards;
+  animation: rksCardAppear 0.24s ease-out backwards;
 }
 
 @keyframes rksCardAppear {
   from {
     opacity: 0;
-    transform: scale(0.98) translateY(6px);
+    transform: scale(0.985) translateY(5px);
   }
   to {
     opacity: 1;
@@ -482,10 +373,10 @@
   }
 }
 
-/* === 5. FAQ ACCORDION & CARD HOVER === */
+/* FAQ accordion & card hover */
 .rks-faq-icon {
   display: inline-block;
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .rks-faq-item.is-open .rks-faq-icon {
@@ -494,15 +385,15 @@
 
 .rks-hover-card {
   transition:
-    transform 0.22s ease,
-    border-color 0.22s ease,
-    box-shadow 0.22s ease;
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .rks-hover-card:hover {
   transform: translateY(-2px);
   border-color: #a1a1aa;
-  box-shadow: 0 14px 36px -16px rgba(24, 24, 27, 0.14);
+  box-shadow: 0 14px 34px -18px rgba(24, 24, 27, 0.14);
 }
 
 /* Custom Scrollbar */
@@ -528,7 +419,6 @@
     scroll-behavior: auto;
   }
 
-  .rks-horizon-glow,
   .rks-hero-stagger,
   .rks-result-enter,
   .rks-card-fade {
@@ -537,13 +427,24 @@
     transform: none !important;
   }
 
-  [data-rks-reveal],
+  .rks-shimmer-btn.is-loading::after {
+    animation: none !important;
+  }
+
+  [data-rks-reveal] {
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
   .rks-collapse,
   .rks-filter-indicator,
   .rks-faq-icon,
   .rks-hover-card {
     transition: none !important;
-    opacity: 1 !important;
+  }
+
+  .rks-hover-card:hover {
     transform: none !important;
   }
 }

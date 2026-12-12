@@ -1,16 +1,9 @@
 import {nanoid} from 'nanoid';
 import {insertLink, type LinkRecord} from './db.js';
+import {isReservedCode} from './reserved-codes.js';
 
 const CODE_LENGTH = 5;
 const MAX_ATTEMPTS = 5;
-const RESERVED_CODES = new Set([
-  'api',
-  'favicon.ico',
-  'favicon.svg',
-  'logo-ringkas-lockup.png',
-  'robots.txt',
-  'sitemap.xml',
-]);
 
 export class ShortenError extends Error {
   status: number;
@@ -30,7 +23,7 @@ export function isValidHttpUrl(value: string): boolean {
 }
 
 export function isValidShortCode(code: string): boolean {
-  return /^[a-zA-Z0-9_-]{3,32}$/.test(code) && !RESERVED_CODES.has(code.toLowerCase());
+  return /^[a-zA-Z0-9_-]{3,32}$/.test(code) && !isReservedCode(code);
 }
 
 export function isValidCustomCode(code: string): boolean {
@@ -53,7 +46,7 @@ export async function createShortLink(
       );
     }
     try {
-      return await insertLink(customCode, originalUrl);
+      return await insertLink(customCode.toLowerCase(), originalUrl);
     } catch (err) {
       if (isUniqueViolation(err)) {
         throw new ShortenError(
@@ -66,8 +59,8 @@ export async function createShortLink(
   }
 
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-    const code = nanoid(CODE_LENGTH);
-    if (RESERVED_CODES.has(code.toLowerCase())) continue;
+    const code = nanoid(CODE_LENGTH).toLowerCase();
+    if (isReservedCode(code)) continue;
     try {
       return await insertLink(code, originalUrl);
     } catch (err) {

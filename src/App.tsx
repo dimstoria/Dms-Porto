@@ -95,7 +95,7 @@ function App() {
     }
     toastTimerRef.current = window.setTimeout(() => {
       setToastMessage(null);
-    }, 2600);
+    }, 3000);
   }
 
   function handleLinkCreated(item: HistoryItem) {
@@ -118,44 +118,49 @@ function App() {
   function handleSelectAlias(alias: string) {
     setPrefillAlias({value: alias, nonce: Date.now()});
     const displayOrigin = formatDisplayShortUrl(getCurrentOrigin());
-    showToast(`Alias ${displayOrigin}/${alias} siap dicoba — tempel URL tujuanmu.`);
+    showToast(`Alias ${displayOrigin}/${alias} siap dicoba. Tempel URL tujuanmu.`);
     const heroEl = document.getElementById('shorten');
     heroEl?.scrollIntoView({behavior: 'smooth', block: 'start'});
   }
 
   return (
     <div className="flex min-h-dvh flex-col bg-white text-zinc-950">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-full focus:bg-zinc-950 focus:px-4 focus:text-sm focus:font-medium focus:text-white focus:shadow-lg"
+      >
+        Langsung ke isi utama
+      </a>
+
       <Header />
 
-      <main className="flex-1">
-        {/* HERO SECTION — Obsidian Horizon */}
-        <section id="shorten" className="horizon-wrapper relative scroll-mt-16 pt-16 pb-8 sm:pt-24">
-          <div className="horizon-glow-outer rks-horizon-glow" aria-hidden="true" />
-          <div className="horizon-core-beam" aria-hidden="true" />
-          <div className="horizon-arc-shadow" aria-hidden="true" />
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+        {/* HERO SECTION */}
+        <section id="shorten" className="rks-hero-surface relative scroll-mt-20 pt-14 pb-8 sm:pt-20">
+          <div className="mx-auto max-w-5xl px-5 text-center sm:px-8">
+            <div className="mx-auto max-w-2xl">
+              <div className="rks-hero-stagger" style={motionDelay(0)}>
+                <EyebrowPill label="rks.biz.id · Pemendek Tautan & QR" className="mb-6" />
+              </div>
 
-          <div className="relative z-10 mx-auto max-w-4xl px-5 text-center sm:px-8">
-            <div className="rks-hero-stagger" style={motionDelay(0)}>
-              <EyebrowPill label="rks.biz.id · Pemendek Tautan & QR" className="mb-6" />
+              <h1
+                className="rks-hero-stagger font-display text-4xl font-extrabold tracking-[-0.035em] text-zinc-950 sm:text-5xl sm:leading-[1.08] lg:text-6xl"
+                style={motionDelay(70)}
+              >
+                Tautan panjang.
+                <br />
+                <span className="text-zinc-950">Jadi </span>
+                <span className="text-zinc-600">ringkas.</span>
+              </h1>
+
+              <p
+                className="rks-hero-stagger mx-auto mt-5 max-w-xl text-base leading-relaxed text-zinc-600"
+                style={motionDelay(140)}
+              >
+                Tempel alamat web apa saja untuk membuat link rks.biz.id beserta kode QR siap unduh,
+                gratis dan tanpa perlu daftar akun.
+              </p>
             </div>
-
-            <h1
-              className="rks-hero-stagger font-display mx-auto max-w-2xl text-4xl font-extrabold tracking-[-0.035em] text-zinc-950 sm:text-6xl sm:leading-[1.08]"
-              style={motionDelay(70)}
-            >
-              Tautan panjang.
-              <br />
-              <span className="text-zinc-950">Jadi </span>
-              <span className="text-zinc-600">ringkas.</span>
-            </h1>
-
-            <p
-              className="rks-hero-stagger mx-auto mt-5 max-w-lg text-sm leading-relaxed text-zinc-600 sm:text-base"
-              style={motionDelay(140)}
-            >
-              Tempel alamat web apa saja untuk membuat link rks.biz.id beserta kode QR siap unduh,
-              gratis dan tanpa perlu daftar akun.
-            </p>
 
             <div className="rks-hero-stagger" style={motionDelay(210)}>
               <ShortenForm
@@ -166,62 +171,68 @@ function App() {
               />
             </div>
 
-            {/* Space for luminous horizon ridge */}
-            <div className="h-14 sm:h-20" aria-hidden="true" />
-
-            {/* Micro Metadata Strip below Glow */}
+            {/* Micro Metadata Strip */}
             <div
-              className="rks-hero-stagger flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[10px] font-medium tracking-[0.22em] text-zinc-500 uppercase"
+              className="rks-hero-stagger mt-10 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-medium tracking-[0.16em] text-zinc-600 uppercase"
               style={motionDelay(280)}
             >
               <span>Link Pendek</span>
               <span aria-hidden="true" className="text-zinc-400">
-                •
+                &bull;
               </span>
               <span>Kode QR</span>
               <span aria-hidden="true" className="text-zinc-400">
-                •
+                &bull;
               </span>
               <span>Tanpa Login</span>
             </div>
-          </div>
 
-          {/* Bottom Hero Sub-bar */}
-          <div
-            className="rks-hero-stagger relative z-10 mx-auto mt-10 max-w-6xl border-t border-zinc-200 px-5 pt-4 sm:px-8"
-            style={motionDelay(340)}
-          >
-            <div className="flex flex-col items-center justify-between gap-3 text-[11px] text-zinc-500 sm:flex-row">
-              <span>Dari tautan panjang jadi alamat singkat yang siap dibagikan.</span>
-              <div className="flex items-center gap-5">
-                <a href="#cara-kerja" className="transition hover:text-zinc-900">
-                  Cara Kerja
-                </a>
-                <a href="#contoh-pakai" className="transition hover:text-zinc-900">
-                  Contoh Pakai
-                </a>
-                <a href="#faq" className="transition hover:text-zinc-900">
-                  FAQ
-                </a>
+            {/* Bottom Hero Sub-bar aligned to the exact same max-w-5xl grid */}
+            <div
+              className="rks-hero-stagger mt-10 border-t border-zinc-200 pt-3"
+              style={motionDelay(340)}
+            >
+              <div className="flex flex-col items-center justify-between gap-2 text-sm text-zinc-600 sm:flex-row">
+                <span>Dari tautan panjang jadi alamat singkat yang siap dibagikan.</span>
+                <div className="flex items-center gap-1">
+                  <a
+                    href="#cara-kerja"
+                    className="inline-flex min-h-11 items-center rounded-lg px-2.5 transition hover:text-zinc-950"
+                  >
+                    Cara Kerja
+                  </a>
+                  <a
+                    href="#contoh-pakai"
+                    className="inline-flex min-h-11 items-center rounded-lg px-2.5 transition hover:text-zinc-950"
+                  >
+                    Contoh Pakai
+                  </a>
+                  <a
+                    href="#faq"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg px-2.5 transition hover:text-zinc-950"
+                  >
+                    FAQ
+                  </a>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* METRICS BAR */}
+        {/* METRICS BAR — 2x2 through tablet portrait, 4-col on lg+ */}
         <section
           aria-label="Ringkasan fitur"
           data-rks-reveal
           style={revealDelay(60)}
-          className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20"
+          className="mx-auto max-w-5xl px-5 py-14 sm:px-8 sm:py-16"
         >
-          <dl className="grid grid-cols-2 gap-y-10 md:grid-cols-4 md:divide-x md:divide-zinc-200">
+          <dl className="grid grid-cols-2 gap-6 border-y border-zinc-200 py-8 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-zinc-200">
             {HIGHLIGHTS.map((item) => (
-              <div key={item.value} className="px-4 text-left sm:px-8">
-                <dt className="font-display text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl">
+              <div key={item.value} className="px-2 text-left lg:px-6 lg:first:pl-0">
+                <dt className="font-display whitespace-nowrap text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
                   {item.value}
                 </dt>
-                <dd className="mt-2 text-xs text-zinc-500">{item.label}</dd>
+                <dd className="mt-1.5 text-sm leading-snug text-zinc-600">{item.label}</dd>
               </div>
             ))}
           </dl>
@@ -242,15 +253,15 @@ function App() {
 
       <Footer />
 
-      {/* TOAST NOTIFICATION */}
+      {/* TOAST NOTIFICATION — anchored at bottom so it never overlaps sticky header */}
       <div
         role="status"
         aria-live="polite"
-        className={`pointer-events-none fixed top-5 right-5 z-50 rounded-xl border border-zinc-800 bg-zinc-950/95 px-4 py-2.5 text-xs text-white shadow-xl backdrop-blur-md transition duration-300 ${
-          toastMessage ? 'translate-y-0 opacity-100' : 'translate-y-[-16px] opacity-0'
+        className={`pointer-events-none fixed inset-x-4 bottom-4 z-50 mx-auto max-w-sm rounded-xl border border-zinc-800 bg-zinc-950/95 px-4 py-3 text-sm leading-snug text-white shadow-xl backdrop-blur-md transition duration-200 sm:inset-x-auto sm:right-6 sm:bottom-6 ${
+          toastMessage ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
         }`}
       >
-        {toastMessage ?? ''}
+        <span className="line-clamp-2">{toastMessage ?? ''}</span>
       </div>
     </div>
   );

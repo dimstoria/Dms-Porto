@@ -36,7 +36,12 @@
           <input id="autoCopyToggle" type="checkbox" checked />
           <span>Salin otomatis setelah diringkas</span>
         </label>
-        <p class="note">Aktif: klik ikon sekali, tautan langsung diringkas dan hasilnya langsung tersalin (tanpa https://).</p>
+
+        <label class="toggle">
+          <input id="autoShortenToggle" type="checkbox" />
+          <span>Ringkas otomatis saat popup dibuka</span>
+        </label>
+        <p class="note">Ringkas otomatis nonaktif secara bawaan agar membuka popup tidak langsung memakai kuota.</p>
 
         <button id="shortenButton" type="submit">Ringkas</button>
         <p id="message" class="message" role="alert" hidden></p>

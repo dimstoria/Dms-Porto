@@ -24,7 +24,7 @@ describe('checkRateLimit cleanup behaviour', () => {
   it('does not run cleanup on the request path', async () => {
     const decision = await checkRateLimit({'x-real-ip': '203.0.113.11'}, {});
 
-    expect(decision).toMatchObject({allowed: true, limit: 10, remaining: 8});
+    expect(decision).toMatchObject({allowed: true, limit: 20, remaining: 18});
     expect(db.cleanupExpiredRateLimits).not.toHaveBeenCalled();
   });
 
@@ -33,7 +33,7 @@ describe('checkRateLimit cleanup behaviour', () => {
 
     const decision = await checkRateLimit({'x-real-ip': '203.0.113.11'}, {});
 
-    expect(decision).toMatchObject({allowed: true, limit: 10, remaining: 8});
+    expect(decision).toMatchObject({allowed: true, limit: 20, remaining: 18});
     expect(db.cleanupExpiredRateLimits).not.toHaveBeenCalled();
   });
 });

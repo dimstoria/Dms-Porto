@@ -16,7 +16,7 @@ const FAQ_ITEMS = [
   {
     question: 'Apa aturan membuat nama alias sendiri?',
     answer:
-      'Gunakan 3 sampai 32 karakter yang terdiri dari huruf (a-z, A-Z), angka (0-9), tanda hubung (-), atau garis bawah (_) tanpa spasi. Selama kombinasi tersebut belum dipakai orang lain, alias langsung aktif.',
+      'Gunakan 3 sampai 32 karakter yang terdiri dari huruf (a-z, A-Z), angka (0-9), tanda hubung (-), atau garis bawah (_) tanpa spasi. Alias otomatis disamakan menjadi huruf kecil dan langsung aktif selama belum dipakai orang lain.',
   },
   {
     question: 'Bisakah saya mengedit tujuan link atau menghapus link yang telanjur dibuat?',
@@ -38,15 +38,15 @@ export function FaqSection() {
   }
 
   return (
-    <section id="faq" className="scroll-mt-16 border-t border-zinc-200 py-16 sm:py-24">
+    <section id="faq" className="scroll-mt-20 border-t border-zinc-200 py-16 sm:py-24">
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[0.38fr_0.62fr] lg:gap-12">
           <div data-rks-reveal>
-            <EyebrowPill label="Pertanyaan Umum" className="mb-5 justify-start" />
-            <h2 className="font-display text-3xl font-bold tracking-[-0.015em] text-zinc-950 sm:text-4xl">
+            <EyebrowPill label="Info & Privasi" className="mb-4 justify-start" />
+            <h2 className="font-display text-3xl font-bold tracking-[-0.02em] text-zinc-950 sm:text-4xl sm:leading-[1.15]">
               Pertanyaan Umum
             </h2>
-            <p className="mt-3 text-xs leading-relaxed text-zinc-500 sm:text-sm">
+            <p className="mt-3 text-base leading-relaxed text-zinc-600">
               Jawaban jujur seputar cara kerja, aturan alias, dan penyimpanan data di Ringkas.
             </p>
           </div>
@@ -72,12 +72,12 @@ export function FaqSection() {
                       aria-expanded={isOpen}
                       aria-controls={panelId}
                       onClick={() => toggleItem(index)}
-                      className="flex w-full cursor-pointer items-start justify-between gap-4 py-5 text-left text-sm font-medium text-zinc-950 transition-colors hover:text-zinc-600 sm:text-base"
+                      className="flex min-h-12 w-full cursor-pointer items-start justify-between gap-4 py-5 text-left text-base font-medium text-zinc-950 transition-colors hover:text-zinc-600"
                     >
                       <span>{item.question}</span>
                       <Plus
                         aria-hidden="true"
-                        className="rks-faq-icon mt-0.5 h-4 w-4 shrink-0 text-zinc-600"
+                        className="rks-faq-icon mt-1 h-4 w-4 shrink-0 text-zinc-600"
                       />
                     </button>
                   </h3>
@@ -89,7 +89,7 @@ export function FaqSection() {
                     className={`rks-collapse ${isOpen ? 'is-open' : ''}`}
                   >
                     <div className="rks-collapse-inner">
-                      <div className="pb-5 pr-8 text-xs leading-relaxed text-zinc-500 sm:text-sm">
+                      <div className="pb-5 pr-8 text-sm leading-relaxed text-zinc-600 sm:text-base">
                         {item.answer}
                       </div>
                     </div>

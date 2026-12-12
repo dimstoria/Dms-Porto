@@ -2,6 +2,7 @@ import {beforeEach, describe, expect, it, vi} from 'vitest';
 
 const pg = vi.hoisted(() => ({
   poolQuery: vi.fn(),
+  poolOn: vi.fn(),
   clientQuery: vi.fn(),
   connect: vi.fn(),
   release: vi.fn(),
@@ -10,6 +11,7 @@ const pg = vi.hoisted(() => ({
 vi.mock('pg', () => ({
   Pool: class {
     query = pg.poolQuery;
+    on = pg.poolOn;
     connect = pg.connect;
   },
 }));
@@ -72,6 +74,7 @@ describe('cleanupExpiredRateLimits', () => {
     ]);
     expect(deleteCalls()[0][0]).toContain('LIMIT $2');
     expect(deleteCalls()[0][0]).toContain('ORDER BY window_start');
+    expect(pg.poolOn).toHaveBeenCalledWith('error', expect.any(Function));
   });
 
   it('stops at maxRows even when every batch is full', async () => {

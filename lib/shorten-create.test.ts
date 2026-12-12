@@ -48,6 +48,14 @@ describe('createShortLink alias path', () => {
     expect(db.insertLink).toHaveBeenCalledTimes(1);
   });
 
+  it('normalizes uppercase custom aliases to lowercase before inserting', async () => {
+    db.insertLink.mockResolvedValue(LINK);
+
+    await createShortLink('https://example.com/menu', 'Promo-Kopi');
+
+    expect(db.insertLink).toHaveBeenCalledWith('promo-kopi', 'https://example.com/menu');
+  });
+
   it('does not map other database errors to 409', async () => {
     db.insertLink.mockRejectedValue(new Error('connection lost'));
 

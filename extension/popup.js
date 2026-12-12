@@ -18,6 +18,7 @@
   var shortenButton = document.getElementById('shortenButton');
   var message = document.getElementById('message');
   var autoCopyToggle = document.getElementById('autoCopyToggle');
+  var autoShortenToggle = document.getElementById('autoShortenToggle');
   var resultPanel = document.getElementById('resultPanel');
   var resultText = document.getElementById('resultText');
   var resultNote = document.getElementById('resultNote');
@@ -30,7 +31,7 @@
 
   var currentResult = null;
   var toastTimer = null;
-  var settings = { autoCopy: true };
+  var settings = { autoCopy: true, autoShorten: false };
   var inFlight = false;
 
   function showMessage(text) {
@@ -92,8 +93,12 @@
 
   async function copyText(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(text);
-      return text;
+      try {
+        await navigator.clipboard.writeText(text);
+        return text;
+      } catch (e) {
+        // Fallback ke execCommand bila fokus popup hilang saat request async selesai.
+      }
     }
     var area = document.createElement('textarea');
     area.value = text;
@@ -263,7 +268,7 @@
     if (pending && lib.isShortenableUrl(pending)) {
       urlInput.value = pending;
       await storageRemove(PENDING_KEY);
-      return;
+      return true;
     }
     if (pending) await storageRemove(PENDING_KEY);
 
@@ -280,6 +285,7 @@
       tabNote.textContent = 'Tidak bisa membaca tab aktif. Tempel tautanmu secara manual ya.';
       tabNote.hidden = false;
     }
+    return false;
   }
 
   useAlias.addEventListener('change', function () {
@@ -287,13 +293,27 @@
     if (useAlias.checked) aliasInput.focus();
   });
 
-  autoCopyToggle.addEventListener('change', async function () {
-    settings = { autoCopy: autoCopyToggle.checked };
+  async function saveSettings() {
     var toSave = {};
     toSave[SETTINGS_KEY] = settings;
     await storageSet(toSave);
+  }
+
+  autoCopyToggle.addEventListener('change', async function () {
+    settings = { autoCopy: autoCopyToggle.checked, autoShorten: settings.autoShorten };
+    await saveSettings();
     showTransient(settings.autoCopy ? 'Salin otomatis aktif.' : 'Salin otomatis nonaktif.');
   });
+
+  if (autoShortenToggle) {
+    autoShortenToggle.addEventListener('change', async function () {
+      settings = { autoCopy: settings.autoCopy, autoShorten: autoShortenToggle.checked };
+      await saveSettings();
+      showTransient(
+        settings.autoShorten ? 'Ringkas otomatis saat popup dibuka aktif.' : 'Ringkas otomatis nonaktif.',
+      );
+    });
+  }
 
   /* Ketikan pengguna (event 'input' hanya dari edit manual, bukan set
      programatis saat load) menyingkirkan hasil lama agar tidak tertukar. */
@@ -306,6 +326,7 @@
     var stored = await storageGet(SETTINGS_KEY);
     settings = lib.parseSettings(stored[SETTINGS_KEY]);
     autoCopyToggle.checked = settings.autoCopy;
+    if (autoShortenToggle) autoShortenToggle.checked = settings.autoShorten;
   }
 
   copyDisplayButton.addEventListener('click', function () {
@@ -346,6 +367,7 @@
   async function performShorten(options) {
     var alias = (options && options.alias) || '';
     if (inFlight) return null;
+    clearResult();
     showMessage('');
 
     var validationError = lib.validateShortenInput(urlInput.value, alias);
@@ -403,12 +425,11 @@
 
   (async function init() {
     await loadSettings();
-    await initFromTabOrPending();
+    var openedFromPending = await initFromTabOrPending();
     await renderHistory();
     urlInput.focus();
-    if (settings.autoCopy && lib.isShortenableUrl(urlInput.value)) {
-      // Alur 1 klik: URL terisi (pending menu konteks atau tab aktif),
-      // langsung ringkas (atau pakai cache riwayat), lalu salin otomatis.
+    if ((openedFromPending || settings.autoShorten) && lib.isShortenableUrl(urlInput.value)) {
+      // Hanya ringkas otomatis bila dibuka dari menu konteks atau pengguna mengaktifkan setting.
       await performShorten({ alias: '', fromAuto: true });
     } else if (urlInput.value) {
       urlInput.select();

@@ -1,58 +1,84 @@
 import {Menu, X} from 'lucide-react';
-import {useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const toggleBtnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setMobileOpen(false);
+        toggleBtnRef.current?.focus();
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileOpen]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white/80 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
+    <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white/90 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-3 sm:px-8">
         <a
           href="#shorten"
           onClick={() => setMobileOpen(false)}
-          aria-label="Ringkas by DmsLabs, kembali ke atas"
-          className="flex items-center"
+          aria-label="Ringkas, kembali ke atas"
+          className="inline-flex min-h-11 items-center rounded-lg"
         >
           <img
-            src="/logo-ringkas-lockup.png"
-            alt="Ringkas by DmsLabs"
-            width={1592}
-            height={506}
-            className="h-7 w-auto brightness-0 sm:h-8"
+            src="/logo-ringkas-lockup.svg"
+            alt="Ringkas"
+            width={156}
+            height={36}
+            className="h-8 w-auto sm:h-9"
           />
         </a>
 
         <nav
           aria-label="Navigasi utama"
-          className="hidden items-center gap-7 text-xs font-normal text-zinc-500 md:flex"
+          className="hidden items-center gap-2 text-sm font-medium text-zinc-600 md:flex"
         >
-          <a href="#cara-kerja" className="transition hover:text-zinc-950">
+          <a
+            href="#cara-kerja"
+            className="inline-flex min-h-11 items-center rounded-lg px-3 transition hover:text-zinc-950"
+          >
             Cara Kerja
           </a>
-          <a href="#contoh-pakai" className="transition hover:text-zinc-950">
+          <a
+            href="#contoh-pakai"
+            className="inline-flex min-h-11 items-center rounded-lg px-3 transition hover:text-zinc-950"
+          >
             Contoh Pakai
           </a>
-          <a href="#faq" className="transition hover:text-zinc-950">
+          <a
+            href="#faq"
+            className="inline-flex min-h-11 items-center rounded-lg px-3 transition hover:text-zinc-950"
+          >
             FAQ
           </a>
         </nav>
 
         <div className="flex items-center gap-2.5">
-          <a href="#shorten" className="btn-white-pill px-4 py-2 text-xs">
+          <a
+            href="#shorten"
+            className="btn-white-pill inline-flex min-h-11 items-center justify-center px-5 text-sm"
+          >
             Buat Link
           </a>
           <button
+            ref={toggleBtnRef}
             type="button"
-            aria-label="Toggle Menu"
+            aria-label={mobileOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
             aria-expanded={mobileOpen}
             aria-controls="mobileMenu"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-zinc-200 text-zinc-700 transition hover:bg-zinc-100 md:hidden"
+            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-zinc-200 text-zinc-800 transition hover:bg-zinc-100 md:hidden"
           >
             {mobileOpen ? (
-              <X className="h-4 w-4" aria-hidden="true" />
+              <X className="h-5 w-5" aria-hidden="true" />
             ) : (
-              <Menu className="h-4 w-4" aria-hidden="true" />
+              <Menu className="h-5 w-5" aria-hidden="true" />
             )}
           </button>
         </div>
@@ -62,34 +88,34 @@ export function Header() {
         id="mobileMenu"
         className={`${
           mobileOpen ? 'block' : 'hidden'
-        } border-t border-zinc-200 bg-white px-5 py-4 md:hidden`}
+        } border-t border-zinc-200 bg-white px-5 py-3 md:hidden`}
       >
-        <div className="flex flex-col gap-3 text-sm text-zinc-700">
+        <div className="flex flex-col gap-1 text-base font-medium text-zinc-800">
           <a
             href="#shorten"
             onClick={() => setMobileOpen(false)}
-            className="transition hover:text-zinc-950"
+            className="flex min-h-11 items-center rounded-lg px-2 transition hover:bg-zinc-50 hover:text-zinc-950"
           >
             Buat Link
           </a>
           <a
             href="#cara-kerja"
             onClick={() => setMobileOpen(false)}
-            className="transition hover:text-zinc-950"
+            className="flex min-h-11 items-center rounded-lg px-2 transition hover:bg-zinc-50 hover:text-zinc-950"
           >
             Cara Kerja
           </a>
           <a
             href="#contoh-pakai"
             onClick={() => setMobileOpen(false)}
-            className="transition hover:text-zinc-950"
+            className="flex min-h-11 items-center rounded-lg px-2 transition hover:bg-zinc-50 hover:text-zinc-950"
           >
             Contoh Pakai
           </a>
           <a
             href="#faq"
             onClick={() => setMobileOpen(false)}
-            className="transition hover:text-zinc-950"
+            className="flex min-h-11 items-center rounded-lg px-2 transition hover:bg-zinc-50 hover:text-zinc-950"
           >
             FAQ
           </a>

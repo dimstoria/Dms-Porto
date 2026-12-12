@@ -8,6 +8,7 @@ const db = vi.hoisted(() => ({
 
 vi.mock('../lib/db.js', () => db);
 
+import {resetClickDedupe} from '../lib/redirect-helper.js';
 import handler from './redirect.js';
 
 interface FakeResponse {
@@ -46,8 +47,15 @@ function createResponse(): FakeResponse {
   };
 }
 
-function createRequest(code?: string): VercelRequest {
-  return {query: code === undefined ? {} : {code}} as unknown as VercelRequest;
+function createRequest(
+  code?: string,
+  options: {method?: string; headers?: Record<string, string>} = {},
+): VercelRequest {
+  return {
+    method: options.method ?? 'GET',
+    headers: options.headers ?? {'user-agent': 'Mozilla/5.0 Chrome/120.0'},
+    query: code === undefined ? {} : {code},
+  } as unknown as VercelRequest;
 }
 
 const flush = () => new Promise((resolve) => setImmediate(resolve));
@@ -56,6 +64,7 @@ describe('GET /api/redirect', () => {
   let errorSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
+    resetClickDedupe();
     db.findLinkByCode.mockReset();
     db.incrementClicks.mockReset();
     errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -65,10 +74,25 @@ describe('GET /api/redirect', () => {
     errorSpy.mockRestore();
   });
 
-  it('answers 404 when the code is missing or unknown', async () => {
+  it('rejects methods other than GET and HEAD with 405', async () => {
+    const res = createResponse();
+    await handler(createRequest('abc12', {method: 'POST'}), res as unknown as VercelResponse);
+    expect(res.statusCode).toBe(405);
+    expect(res.headers['Allow']).toBe('GET, HEAD');
+    expect(db.findLinkByCode).not.toHaveBeenCalled();
+  });
+
+  it('answers branded 404 HTML with negative cache when code is missing, invalid, or unknown', async () => {
     const missing = createResponse();
     await handler(createRequest(), missing as unknown as VercelResponse);
     expect(missing.statusCode).toBe(404);
+    expect(String(missing.body)).toContain('<!doctype html>');
+    expect(missing.headers['Cache-Control']).toContain('max-age=30');
+
+    const invalid = createResponse();
+    await handler(createRequest('x'), invalid as unknown as VercelResponse);
+    expect(invalid.statusCode).toBe(404);
+    expect(db.findLinkByCode).not.toHaveBeenCalled();
 
     db.findLinkByCode.mockResolvedValue(null);
     const unknown = createResponse();
@@ -77,7 +101,7 @@ describe('GET /api/redirect', () => {
     expect(db.incrementClicks).not.toHaveBeenCalled();
   });
 
-  it('waits for the click update before redirecting', async () => {
+  it('waits for the click update before redirecting on human GET', async () => {
     db.findLinkByCode.mockResolvedValue({
       code: 'abc12',
       originalUrl: 'https://example.com/tujuan',
@@ -103,6 +127,29 @@ describe('GET /api/redirect', () => {
     await pending;
     expect(res.redirectStatus).toBe(302);
     expect(res.redirectUrl).toBe('https://example.com/tujuan');
+    expect(res.headers['Cache-Control']).toBe('public, max-age=30, s-maxage=30');
+  });
+
+  it('does not count clicks for HEAD requests or WhatsApp/bot link previews', async () => {
+    db.findLinkByCode.mockResolvedValue({
+      code: 'abc12',
+      originalUrl: 'https://example.com/tujuan',
+      clicks: 0,
+      createdAt: '2026-12-12T10:00:00.000Z',
+    });
+
+    const headRes = createResponse();
+    await handler(createRequest('abc12', {method: 'HEAD'}), headRes as unknown as VercelResponse);
+    expect(headRes.redirectStatus).toBe(302);
+    expect(db.incrementClicks).not.toHaveBeenCalled();
+
+    const botRes = createResponse();
+    await handler(
+      createRequest('abc12', {headers: {'user-agent': 'WhatsApp/2.23.20.0 A'}}),
+      botRes as unknown as VercelResponse,
+    );
+    expect(botRes.redirectStatus).toBe(302);
+    expect(db.incrementClicks).not.toHaveBeenCalled();
   });
 
   it('still redirects when the click update fails', async () => {
@@ -119,7 +166,7 @@ describe('GET /api/redirect', () => {
 
     expect(res.redirectStatus).toBe(302);
     expect(res.redirectUrl).toBe('https://example.com/tujuan');
-    expect(res.headers['Cache-Control']).toBe('no-store');
+    expect(res.headers['Cache-Control']).toBe('public, max-age=30, s-maxage=30');
     expect(errorSpy).toHaveBeenCalled();
   });
 

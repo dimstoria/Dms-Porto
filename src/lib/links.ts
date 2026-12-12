@@ -1,14 +1,8 @@
+import {isReservedCode} from '../../lib/reserved-codes.js';
+
 export const PUBLIC_DOMAIN = 'rks.biz.id';
 export const DEFAULT_PUBLIC_ORIGIN = `https://${PUBLIC_DOMAIN}`;
 
-const RESERVED_CODES = new Set([
-  'api',
-  'favicon.ico',
-  'favicon.svg',
-  'logo-ringkas-lockup.png',
-  'robots.txt',
-  'sitemap.xml',
-]);
 const CODE_PATTERN = /^[a-zA-Z0-9_-]{3,32}$/;
 
 function isHttpUrl(value: string): boolean {
@@ -74,7 +68,7 @@ export function isValidClientUrl(value: string): boolean {
 }
 
 export function isValidClientAlias(code: string): boolean {
-  return CODE_PATTERN.test(code) && !RESERVED_CODES.has(code.toLowerCase());
+  return CODE_PATTERN.test(code) && !isReservedCode(code);
 }
 
 export function validateShortenInput(urlRaw: string, customCodeRaw = ''): string | null {
