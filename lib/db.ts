@@ -79,12 +79,6 @@ export async function insertLink(code: string, originalUrl: string): Promise<Lin
   return mapRow(result.rows[0]);
 }
 
-export async function codeExists(code: string): Promise<boolean> {
-  await ensureSchema();
-  const result = await getPool().query('SELECT 1 FROM links WHERE code = $1', [code]);
-  return (result.rowCount ?? 0) > 0;
-}
-
 export async function findLinkByCode(code: string): Promise<LinkRecord | null> {
   await ensureSchema();
   const result = await getPool().query<LinkRow>('SELECT * FROM links WHERE code = $1', [code]);

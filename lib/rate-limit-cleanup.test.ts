@@ -1,4 +1,4 @@
-import {afterEach, describe, expect, it, vi} from 'vitest';
+import {beforeEach, describe, expect, it, vi} from 'vitest';
 
 const db = vi.hoisted(() => ({
   incrementRateLimit: vi.fn(),
@@ -9,30 +9,31 @@ const db = vi.hoisted(() => ({
 
 vi.mock('./db.js', () => db);
 
-describe('checkRateLimit cleanup failures', () => {
-  afterEach(() => {
-    vi.resetModules();
-    vi.restoreAllMocks();
-  });
+import {checkRateLimit} from './rate-limit.js';
 
-  it('still returns the rate-limit decision when cleanup fails', async () => {
+describe('checkRateLimit cleanup behaviour', () => {
+  beforeEach(() => {
     db.incrementRateLimit.mockReset();
     db.cleanupExpiredRateLimits.mockReset();
     db.incrementRateLimit.mockResolvedValue({
       count: 2,
       windowStart: new Date('2026-12-12T10:00:00.000Z'),
     });
-    db.cleanupExpiredRateLimits.mockRejectedValue(new Error('delete failed'));
-    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  });
 
-    const {checkRateLimit} = await import('./rate-limit.js');
+  it('does not run cleanup on the request path', async () => {
     const decision = await checkRateLimit({'x-real-ip': '203.0.113.11'}, {});
 
     expect(decision).toMatchObject({allowed: true, limit: 10, remaining: 8});
-    expect(db.cleanupExpiredRateLimits).toHaveBeenCalledWith(86_400, {
-      batchSize: 500,
-      maxRows: 5000,
-    });
-    expect(errorSpy).toHaveBeenCalled();
+    expect(db.cleanupExpiredRateLimits).not.toHaveBeenCalled();
+  });
+
+  it('is not affected by cleanup failures because cleanup is not called', async () => {
+    db.cleanupExpiredRateLimits.mockRejectedValue(new Error('delete failed'));
+
+    const decision = await checkRateLimit({'x-real-ip': '203.0.113.11'}, {});
+
+    expect(decision).toMatchObject({allowed: true, limit: 10, remaining: 8});
+    expect(db.cleanupExpiredRateLimits).not.toHaveBeenCalled();
   });
 });

@@ -1,5 +1,5 @@
 import {nanoid} from 'nanoid';
-import {codeExists, insertLink, type LinkRecord} from './db.js';
+import {insertLink, type LinkRecord} from './db.js';
 
 const CODE_LENGTH = 5;
 const MAX_ATTEMPTS = 5;
@@ -50,12 +50,6 @@ export async function createShortLink(
       throw new ShortenError(
         'Alias harus berisi 3-32 karakter berupa huruf, angka, tanda hubung (-), atau garis bawah (_), dan bukan kata sistem.',
         400,
-      );
-    }
-    if (await codeExists(customCode)) {
-      throw new ShortenError(
-        'Alias tersebut sudah dipakai tautan lain. Coba tulis variasi nama yang berbeda.',
-        409,
       );
     }
     try {
