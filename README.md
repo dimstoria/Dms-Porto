@@ -45,10 +45,17 @@ use — no manual migration needed.
   - IPs are SHA-256 hashed with `node:crypto` before being stored in the
     `rate_limits` table; raw IPs are never persisted.
   - The table has a `window_start` index. Each instance prunes rows older
-    than `max(24 hours, 2x window)` at most once per hour; a failed cleanup
-    is logged and never fails the request.
-  - In local Express, the limiter uses `req.ip` (which follows the
-    `trust proxy` setting) instead of trusting a client-supplied header.
+    than `max(24 hours, 2x window)` at most once per hour. Cleanup deletes
+    in batches of at most 500 rows and at most 5,000 rows per run, guarded
+    by a Postgres advisory lock so only one instance cleans at a time; a
+    failed cleanup is logged and never fails the request.
+  - In local/self-hosted Express, `TRUST_PROXY_HOPS` states how many
+    proxies in front of the server are trusted (default `0`). With the
+    default, forwarded headers are ignored and the limiter uses the
+    socket address; set it to the exact number of trusted proxies (1 for
+    one proxy, 2 for two, and so on). Invalid or negative values fall
+    back to `0`. On Vercel, the platform-provided forwarded headers are
+    used instead.
   - If the limiter query fails, the API answers `500` instead of silently
     allowing the request.
 - Visiting a short link (e.g. `https://rks.biz.id/abc12`) redirects (302)

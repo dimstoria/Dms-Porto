@@ -134,12 +134,64 @@ export async function incrementRateLimit(
   };
 }
 
-export async function deleteExpiredRateLimits(olderThanSeconds: number): Promise<number> {
+export const RATE_LIMIT_CLEANUP_BATCH_SIZE = 500;
+export const RATE_LIMIT_CLEANUP_MAX_ROWS = 5000;
+const RATE_LIMIT_CLEANUP_LOCK_KEY = 918273645;
+
+export interface RateLimitCleanupOptions {
+  batchSize?: number;
+  maxRows?: number;
+}
+
+function positiveInteger(value: number | undefined, fallback: number): number {
+  return value !== undefined && Number.isInteger(value) && value > 0 ? value : fallback;
+}
+
+export async function cleanupExpiredRateLimits(
+  olderThanSeconds: number,
+  options: RateLimitCleanupOptions = {},
+): Promise<number> {
   await ensureSchema();
-  const result = await getPool().query(
-    `DELETE FROM rate_limits
-     WHERE window_start < now() - ($1::double precision * interval '1 second')`,
-    [olderThanSeconds],
-  );
-  return result.rowCount ?? 0;
+
+  const batchSize = positiveInteger(options.batchSize, RATE_LIMIT_CLEANUP_BATCH_SIZE);
+  const maxRows = positiveInteger(options.maxRows, RATE_LIMIT_CLEANUP_MAX_ROWS);
+  const client = await getPool().connect();
+
+  let locked = false;
+  try {
+    const lockResult = await client.query<{locked: boolean}>(
+      'SELECT pg_try_advisory_lock($1) AS locked',
+      [RATE_LIMIT_CLEANUP_LOCK_KEY],
+    );
+    locked = lockResult.rows[0]?.locked === true;
+    if (!locked) return 0;
+
+    let deleted = 0;
+    while (deleted < maxRows) {
+      const currentBatchSize = Math.min(batchSize, maxRows - deleted);
+      const result = await client.query(
+        `DELETE FROM rate_limits
+         WHERE ctid IN (
+           SELECT ctid FROM rate_limits
+           WHERE window_start < now() - ($1::double precision * interval '1 second')
+           ORDER BY window_start
+           LIMIT $2
+         )`,
+        [olderThanSeconds, currentBatchSize],
+      );
+      const deletedInBatch = result.rowCount ?? 0;
+      deleted += deletedInBatch;
+      if (deletedInBatch < currentBatchSize) break;
+    }
+    return deleted;
+  } finally {
+    if (locked) {
+      try {
+        await client.query('SELECT pg_advisory_unlock($1)', [RATE_LIMIT_CLEANUP_LOCK_KEY]);
+      } catch {
+        // The connection is released below; PostgreSQL drops session locks anyway.
+      }
+    }
+    client.release();
+  }
 }

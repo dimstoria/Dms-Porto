@@ -2,7 +2,9 @@ import {beforeEach, describe, expect, it, vi} from 'vitest';
 
 const db = vi.hoisted(() => ({
   incrementRateLimit: vi.fn(),
-  deleteExpiredRateLimits: vi.fn(),
+  cleanupExpiredRateLimits: vi.fn(),
+  RATE_LIMIT_CLEANUP_BATCH_SIZE: 500,
+  RATE_LIMIT_CLEANUP_MAX_ROWS: 5000,
 }));
 
 vi.mock('./db.js', () => db);
@@ -14,6 +16,9 @@ import {
   getRateLimitConfig,
   hashClientKey,
   normalizeIp,
+  RATE_LIMIT_CLEANUP_BATCH_SIZE,
+  RATE_LIMIT_CLEANUP_MAX_ROWS,
+  rateLimitCleanupAgeSeconds,
   rateLimitMessage,
 } from './rate-limit.js';
 
@@ -34,6 +39,24 @@ describe('normalizeIp', () => {
     expect(normalizeIp('::ffff:203.0.113.7')).toBe('203.0.113.7');
   });
 
+  it('unifies long and hex IPv4-mapped IPv6 spellings', () => {
+    expect(normalizeIp('0:0:0:0:0:ffff:127.0.0.1')).toBe('127.0.0.1');
+    expect(normalizeIp('0000:0000:0000:0000:0000:FFFF:127.0.0.1')).toBe('127.0.0.1');
+    expect(normalizeIp('::ffff:7f00:1')).toBe('127.0.0.1');
+    expect(normalizeIp('::ffff:7f00:0001')).toBe('127.0.0.1');
+    expect(normalizeIp('0:0:0:0:0:ffff:7f00:1')).toBe('127.0.0.1');
+    expect(normalizeIp('[::FFFF:7F00:1]:443')).toBe('127.0.0.1');
+    expect(normalizeIp('[0:0:0:0:0:ffff:7f00:0001]')).toBe('127.0.0.1');
+    expect(hashClientKey('::ffff:7f00:1')).toBe(hashClientKey('127.0.0.1'));
+  });
+
+  it('does not unmap IPv6 addresses outside the IPv4-mapped prefix', () => {
+    expect(normalizeIp('::fffe:7f00:1')).toBe('::fffe:7f00:1');
+    expect(normalizeIp('0:0:0:0:0:fffe:127.0.0.1')).toBe('0:0:0:0:0:fffe:127.0.0.1');
+    expect(normalizeIp('64:ff9b::7f00:1')).toBe('64:ff9b::7f00:1');
+    expect(normalizeIp('2001:db8::1')).toBe('2001:db8::1');
+  });
+
   it('falls back to unknown for empty values', () => {
     expect(normalizeIp('')).toBe('unknown');
     expect(normalizeIp(undefined)).toBe('unknown');
@@ -49,6 +72,19 @@ describe('getClientIp', () => {
   it('falls back to x-real-ip, then unknown', () => {
     expect(getClientIp({'x-real-ip': '198.51.100.4'})).toBe('198.51.100.4');
     expect(getClientIp({})).toBe('unknown');
+  });
+});
+
+describe('rate limit cleanup bounds', () => {
+  it('caps each cleanup run at 500 rows per batch and 5000 rows total', () => {
+    expect(RATE_LIMIT_CLEANUP_BATCH_SIZE).toBe(500);
+    expect(RATE_LIMIT_CLEANUP_MAX_ROWS).toBe(5000);
+  });
+
+  it('keeps rows for at least 24 hours, or twice the window when longer', () => {
+    expect(rateLimitCleanupAgeSeconds(600)).toBe(86_400);
+    expect(rateLimitCleanupAgeSeconds(43_200)).toBe(86_400);
+    expect(rateLimitCleanupAgeSeconds(50_000)).toBe(100_000);
   });
 });
 
@@ -120,8 +156,8 @@ describe('rateLimitMessage', () => {
 describe('checkRateLimit', () => {
   beforeEach(() => {
     db.incrementRateLimit.mockReset();
-    db.deleteExpiredRateLimits.mockReset();
-    db.deleteExpiredRateLimits.mockResolvedValue(0);
+    db.cleanupExpiredRateLimits.mockReset();
+    db.cleanupExpiredRateLimits.mockResolvedValue(0);
   });
 
   it('stores only a hashed IP and applies the configured limit', async () => {
@@ -141,7 +177,10 @@ describe('checkRateLimit', () => {
     expect(windowSeconds).toBe(60);
     expect(decision.allowed).toBe(true);
     expect(decision.remaining).toBe(2);
-    expect(db.deleteExpiredRateLimits).toHaveBeenCalledWith(86_400);
+    expect(db.cleanupExpiredRateLimits).toHaveBeenCalledWith(86_400, {
+      batchSize: 500,
+      maxRows: 5000,
+    });
   });
 
   it('prefers an explicit client IP from the local Express server', async () => {
@@ -157,7 +196,11 @@ describe('checkRateLimit', () => {
     );
 
     expect(db.incrementRateLimit.mock.calls[0][0]).toBe(hashClientKey('198.51.100.7'));
+    // Cleanup is throttled per instance, so the immediately following
+    // request in this process does not start another cleanup run.
+    expect(db.cleanupExpiredRateLimits).not.toHaveBeenCalled();
   });
+
 
   it('propagates database errors so the caller can answer with a server error', async () => {
     db.incrementRateLimit.mockRejectedValue(new Error('db down'));

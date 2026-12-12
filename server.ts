@@ -7,6 +7,7 @@ import type {ViteDevServer} from 'vite';
 import {findLinkByCode, incrementClicks} from './lib/db.js';
 import {checkRateLimit, rateLimitMessage} from './lib/rate-limit.js';
 import {createShortLink, isValidHttpUrl, isValidShortCode, ShortenError} from './lib/shorten.js';
+import {getTrustProxyHops, resolveExpressClientIp} from './lib/trust-proxy.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
@@ -40,7 +41,7 @@ function injectCanonicalMetadata(html: string, req: Request): string {
 
 async function startServer(): Promise<void> {
   const app = express();
-  app.set('trust proxy', 1);
+  app.set('trust proxy', getTrustProxyHops());
   app.use(express.json({limit: '100kb'}));
 
   app.get('/api/health', (_req: Request, res: Response) => {
@@ -75,7 +76,7 @@ async function startServer(): Promise<void> {
 
   app.post('/api/shorten', async (req: Request, res: Response) => {
     try {
-      const limit = await checkRateLimit(req.headers, process.env, req.ip);
+      const limit = await checkRateLimit(req.headers, process.env, resolveExpressClientIp(req));
       if (!limit.allowed) {
         res.setHeader('Retry-After', String(limit.retryAfterSeconds));
         res.status(429).json({ok: false, error: rateLimitMessage(limit)});

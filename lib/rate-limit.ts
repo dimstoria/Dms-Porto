@@ -1,10 +1,16 @@
 import {createHash} from 'node:crypto';
-import {deleteExpiredRateLimits, incrementRateLimit} from './db.js';
+import {
+  cleanupExpiredRateLimits,
+  incrementRateLimit,
+  RATE_LIMIT_CLEANUP_BATCH_SIZE,
+  RATE_LIMIT_CLEANUP_MAX_ROWS,
+} from './db.js';
 
 export const DEFAULT_RATE_LIMIT_MAX = 10;
 export const DEFAULT_RATE_LIMIT_WINDOW_MINUTES = 10;
 export const RATE_LIMIT_CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
 export const RATE_LIMIT_MIN_ROW_AGE_SECONDS = 24 * 60 * 60;
+export {RATE_LIMIT_CLEANUP_BATCH_SIZE, RATE_LIMIT_CLEANUP_MAX_ROWS};
 
 let lastCleanupAt = 0;
 
@@ -52,11 +58,66 @@ export function normalizeIp(raw: string | undefined | null): string {
   }
 
   value = value.toLowerCase();
-  if (/^::ffff:\d{1,3}(?:\.\d{1,3}){3}$/.test(value)) {
-    value = value.slice('::ffff:'.length);
+  return unmapIpv4MappedIpv6(value) ?? (value || 'unknown');
+}
+
+function parseIpv4Groups(value: string): [number, number] | null {
+  const octets = value.split('.');
+  if (octets.length !== 4 || octets.some((octet) => !/^\d{1,3}$/.test(octet))) return null;
+
+  const numbers = octets.map(Number);
+  if (numbers.some((octet) => octet > 255)) return null;
+  return [numbers[0] * 256 + numbers[1], numbers[2] * 256 + numbers[3]];
+}
+
+function expandIpv6Groups(value: string): number[] | null {
+  let expanded = value;
+
+  if (expanded.includes('.')) {
+    const separatorIndex = expanded.lastIndexOf(':');
+    if (separatorIndex < 0) return null;
+    const ipv4Groups = parseIpv4Groups(expanded.slice(separatorIndex + 1));
+    if (!ipv4Groups) return null;
+    expanded = `${expanded.slice(0, separatorIndex + 1)}${ipv4Groups[0].toString(16)}:${ipv4Groups[1].toString(16)}`;
   }
 
-  return value || 'unknown';
+  const compressionParts = expanded.split('::');
+  if (compressionParts.length > 2) return null;
+
+  const parseGroups = (part: string): number[] | null => {
+    if (!part) return [];
+    const groups: number[] = [];
+    for (const group of part.split(':')) {
+      if (!/^[0-9a-f]{1,4}$/.test(group)) return null;
+      groups.push(Number.parseInt(group, 16));
+    }
+    return groups;
+  };
+
+  if (compressionParts.length === 2) {
+    const left = parseGroups(compressionParts[0]);
+    const right = parseGroups(compressionParts[1]);
+    if (!left || !right) return null;
+
+    const missing = 8 - left.length - right.length;
+    if (missing < 0) return null;
+    return [...left, ...Array<number>(missing).fill(0), ...right];
+  }
+
+  const groups = parseGroups(expanded);
+  return groups && groups.length === 8 ? groups : null;
+}
+
+function unmapIpv4MappedIpv6(value: string): string | null {
+  if (!value.includes(':')) return null;
+
+  const groups = expandIpv6Groups(value);
+  if (!groups) return null;
+  if (groups.slice(0, 5).some((group) => group !== 0) || groups[5] !== 0xffff) return null;
+
+  const high = groups[6];
+  const low = groups[7];
+  return `${Math.floor(high / 256)}.${high % 256}.${Math.floor(low / 256)}.${low % 256}`;
 }
 
 function firstHeaderValue(value: string | string[] | undefined): string | undefined {
@@ -104,7 +165,7 @@ export function rateLimitMessage(decision: RateLimitDecision): string {
   return `Terlalu banyak permintaan. Coba lagi dalam ${wait}.`;
 }
 
-function cleanupAgeSeconds(windowSeconds: number): number {
+export function rateLimitCleanupAgeSeconds(windowSeconds: number): number {
   return Math.max(RATE_LIMIT_MIN_ROW_AGE_SECONDS, windowSeconds * 2);
 }
 
@@ -116,7 +177,10 @@ async function maybeCleanupRateLimits(windowSeconds: number): Promise<void> {
   // instance do not start the same cleanup several times.
   lastCleanupAt = now;
   try {
-    await deleteExpiredRateLimits(cleanupAgeSeconds(windowSeconds));
+    await cleanupExpiredRateLimits(rateLimitCleanupAgeSeconds(windowSeconds), {
+      batchSize: RATE_LIMIT_CLEANUP_BATCH_SIZE,
+      maxRows: RATE_LIMIT_CLEANUP_MAX_ROWS,
+    });
   } catch (err) {
     console.error('Rate limit cleanup failed:', err);
   }
