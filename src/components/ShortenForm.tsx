@@ -262,7 +262,7 @@ export function ShortenForm({
         >
           <div
             className={`flex shrink-0 items-center justify-center transition-colors ${
-              detectedDomain ? 'text-emerald-300' : 'text-slate-400'
+              detectedDomain ? 'text-emerald-600' : 'text-zinc-500'
             }`}
           >
             <Link2 className="h-4 w-4" aria-hidden="true" />
@@ -271,9 +271,9 @@ export function ShortenForm({
           {detectedDomain ? (
             <span
               aria-hidden="true"
-              className="hidden max-w-[130px] shrink-0 items-center gap-1.5 truncate rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-0.5 text-[10px] font-medium text-emerald-200 sm:inline-flex"
+              className="hidden max-w-[130px] shrink-0 items-center gap-1.5 truncate rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-medium text-emerald-700 sm:inline-flex"
             >
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]" />
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500 shadow-[0_0_6px_#34d399]" />
               <span className="truncate">{detectedDomain}</span>
             </span>
           ) : null}
@@ -290,7 +290,7 @@ export function ShortenForm({
             value={url}
             onChange={(event) => setUrl(event.target.value)}
             placeholder="Tempel tautan panjang di sini..."
-            className="min-w-0 flex-1 bg-transparent px-1 py-2.5 text-sm text-white placeholder:text-slate-400/80 focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent px-1 py-2.5 text-sm text-zinc-950 placeholder:text-zinc-400 focus:outline-none"
           />
 
           {!url.trim() ? (
@@ -298,7 +298,7 @@ export function ShortenForm({
               type="button"
               onClick={() => void handlePasteFromClipboard()}
               aria-label="Tempel tautan dari papan klip"
-              className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-1.5 text-[11px] font-medium text-slate-300 transition hover:border-sky-300/40 hover:bg-white/[0.12] hover:text-white"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-zinc-200 bg-zinc-100 px-2.5 py-1.5 text-[11px] font-medium text-zinc-700 transition hover:border-zinc-400 hover:bg-zinc-100 hover:text-zinc-950"
             >
               <Clipboard className="h-3 w-3" aria-hidden="true" />
               <span className="hidden sm:inline">Tempel</span>
@@ -324,7 +324,7 @@ export function ShortenForm({
             aria-expanded={showCustom}
             aria-controls="custom-alias-panel"
             onClick={() => setShowCustom((prev) => !prev)}
-            className="rks-glass-chip rks-chip-button inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs text-slate-200"
+            className="rks-glass-chip rks-chip-button inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs text-zinc-800"
           >
             {showCustom ? (
               <Minus className="h-3 w-3" aria-hidden="true" />
@@ -343,8 +343,8 @@ export function ShortenForm({
             <div className="rks-collapse-inner">
               <div className="mx-auto mt-2.5 w-full max-w-sm">
                 <div className="rks-glass-chip rounded-2xl p-2">
-                  <div className="rks-alias-shell flex items-center overflow-hidden rounded-full border border-white/10 bg-[#050811]/80 pr-3">
-                    <span className="flex shrink-0 items-center border-r border-white/10 px-3.5 py-2 text-[11px] text-slate-400 select-none">
+                  <div className="rks-alias-shell flex items-center overflow-hidden rounded-full border border-zinc-200 bg-white pr-3">
+                    <span className="flex shrink-0 items-center border-r border-zinc-200 px-3.5 py-2 text-[11px] text-zinc-500 select-none">
                       {displayOrigin}/
                     </span>
                     <label htmlFor="alias-input" className="sr-only">
@@ -360,17 +360,17 @@ export function ShortenForm({
                       onChange={(event) => setCustomCode(event.target.value)}
                       placeholder="promo-kamu"
                       aria-describedby="alias-helper"
-                      className="w-full min-w-0 bg-transparent px-3 py-2 text-xs text-white placeholder:text-slate-400 focus:outline-none"
+                      className="w-full min-w-0 bg-transparent px-3 py-2 text-xs text-zinc-950 placeholder:text-zinc-400 focus:outline-none"
                     />
                     {aliasValue ? (
                       <span
                         className={`inline-flex shrink-0 items-center gap-1 text-[10px] font-medium ${
-                          aliasIsValid ? 'text-emerald-300' : 'text-rose-300'
+                          aliasIsValid ? 'text-emerald-600' : 'text-rose-600'
                         }`}
                       >
                         <span
                           className={`h-1.5 w-1.5 rounded-full ${
-                            aliasIsValid ? 'bg-emerald-400' : 'bg-rose-400'
+                            aliasIsValid ? 'bg-emerald-500' : 'bg-rose-500'
                           }`}
                         />
                         <span>{aliasIsValid ? 'format ok' : 'cek format'}</span>
@@ -379,7 +379,7 @@ export function ShortenForm({
                   </div>
                   <p
                     id="alias-helper"
-                    className="mt-2 px-1 text-center text-[10px] leading-relaxed text-slate-300"
+                    className="mt-2 px-1 text-center text-[10px] leading-relaxed text-zinc-700"
                   >
                     3-32 karakter: huruf, angka, tanda hubung (-), atau garis bawah (_). Kosongkan
                     untuk kode acak 5 karakter.
@@ -392,7 +392,7 @@ export function ShortenForm({
       </form>
 
       {error ? (
-        <p role="alert" className="mt-2.5 text-center text-xs font-medium text-rose-300">
+        <p role="alert" className="mt-2.5 text-center text-xs font-medium text-rose-600">
           {error}
         </p>
       ) : null}
@@ -402,10 +402,10 @@ export function ShortenForm({
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[10px] font-medium tracking-[0.16em] text-sky-300 uppercase">
+                <span className="text-[10px] font-medium tracking-[0.16em] text-zinc-600 uppercase">
                   Tautan Siap Bagikan
                 </span>
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[10px] tabular-nums text-slate-400">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 font-mono text-[10px] tabular-nums text-zinc-500">
                   <span>
                     {result.clicks !== null ? `${result.clicks} klik` : 'Statistik tidak tersedia'}
                   </span>
@@ -414,7 +414,7 @@ export function ShortenForm({
                     onClick={() => void refreshStats(result.code)}
                     disabled={refreshingStats}
                     aria-label={`Muat ulang jumlah klik untuk ${displayShortUrl}`}
-                    className="inline-flex cursor-pointer items-center text-slate-400 transition-colors hover:text-white disabled:opacity-50"
+                    className="inline-flex cursor-pointer items-center text-zinc-500 transition-colors hover:text-zinc-950 disabled:opacity-50"
                   >
                     <RefreshCw
                       className={`h-3 w-3 ${refreshingStats ? 'animate-spin' : ''}`}
@@ -427,12 +427,12 @@ export function ShortenForm({
                 href={fullShortUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-1 block truncate font-mono text-base font-semibold text-white underline decoration-white/25 underline-offset-4 transition-colors hover:text-[#93c5fd] hover:decoration-[#93c5fd] sm:text-lg"
+                className="mt-1 block truncate font-mono text-base font-semibold text-zinc-950 underline decoration-zinc-300 underline-offset-4 transition-colors hover:text-zinc-600 hover:decoration-zinc-600 sm:text-lg"
               >
                 {displayShortUrl}
               </a>
               <p
-                className="mt-1 truncate text-[11px] text-slate-400"
+                className="mt-1 truncate text-[11px] text-zinc-500"
                 title={result.originalUrl}
               >
                 Tujuan: {result.originalUrl}
@@ -458,7 +458,7 @@ export function ShortenForm({
                   onClick={() => void handleCopyFull()}
                   aria-label={`Salin link lengkap ${displayShortUrl}`}
                   title="Salin link lengkap dengan https://"
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[11px] text-slate-300 transition hover:border-white/25 hover:text-white"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-[11px] text-zinc-700 transition hover:border-zinc-400 hover:text-zinc-950"
                 >
                   {copiedFull ? (
                     <Check className="h-3 w-3 text-success" aria-hidden="true" />
@@ -472,7 +472,7 @@ export function ShortenForm({
                   href={fullShortUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-3.5 py-1.5 text-xs text-slate-200 transition hover:border-sky-300/40 hover:text-white"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-100 px-3.5 py-1.5 text-xs text-zinc-800 transition hover:border-zinc-400 hover:text-zinc-950"
                 >
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   Buka
@@ -482,7 +482,7 @@ export function ShortenForm({
                   type="button"
                   onClick={() => void handleDownloadQr()}
                   disabled={downloadingQr}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-3.5 py-1.5 text-xs text-slate-200 transition hover:border-sky-300/40 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-100 px-3.5 py-1.5 text-xs text-zinc-800 transition hover:border-zinc-400 hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   {downloadingQr ? 'Menyiapkan...' : `Unduh QR PNG (${qrPrefs.size}px)`}
@@ -492,7 +492,7 @@ export function ShortenForm({
 
             <div className="shrink-0 self-center">
               <div
-                className="flex h-24 w-24 items-center justify-center rounded-xl bg-white p-2 shadow-sm sm:h-[112px] sm:w-[112px]"
+                className="flex h-24 w-24 items-center justify-center rounded-xl border border-zinc-200 bg-white p-2 shadow-sm sm:h-[112px] sm:w-[112px]"
                 style={
                   qrPrefs.transparent
                     ? {
@@ -513,20 +513,20 @@ export function ShortenForm({
                     className="h-20 w-20 sm:h-24 sm:w-24"
                   />
                 ) : (
-                  <span className="font-mono text-[10px] text-slate-500">Memuat QR...</span>
+                  <span className="font-mono text-[10px] text-zinc-500">Memuat QR...</span>
                 )}
               </div>
               {qrPrefs.transparent ? (
-                <p className="mt-1.5 text-center text-[10px] text-slate-400">
+                <p className="mt-1.5 text-center text-[10px] text-zinc-500">
                   Pratinjau latar transparan
                 </p>
               ) : null}
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-white/[0.08] pt-3.5">
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-zinc-200 pt-3.5">
             <fieldset className="flex flex-wrap items-center gap-2">
-              <legend className="float-left mr-2 text-[11px] font-medium text-slate-300">
+              <legend className="float-left mr-2 text-[11px] font-medium text-zinc-700">
                 Warna QR
               </legend>
               {QR_PRESETS.map((preset) => {
@@ -541,13 +541,13 @@ export function ShortenForm({
                     onClick={() => setQrPrefs((prev) => ({...prev, preset: preset.id}))}
                     className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2 py-1 text-[11px] transition ${
                       selected
-                        ? 'border-sky-300/60 bg-sky-400/15 text-sky-100'
-                        : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25'
+                        ? 'border-zinc-900 bg-zinc-100 text-zinc-800'
+                        : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-400'
                     }`}
                   >
                     <span
                       aria-hidden="true"
-                      className="inline-block h-3.5 w-3.5 rounded-full border border-white/40"
+                      className="inline-block h-3.5 w-3.5 rounded-full border border-zinc-300"
                       style={{
                         backgroundImage: `linear-gradient(135deg, ${preset.dark} 50%, ${preset.light} 50%)`,
                       }}
@@ -567,8 +567,8 @@ export function ShortenForm({
               }
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition ${
                 qrPrefs.transparent
-                  ? 'border-sky-300/60 bg-sky-400/15 text-sky-100'
-                  : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25'
+                  ? 'border-zinc-900 bg-zinc-100 text-zinc-800'
+                  : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-400'
               }`}
             >
               Latar transparan
@@ -581,15 +581,15 @@ export function ShortenForm({
               onClick={() => setQrPrefs((prev) => ({...prev, withLogo: !prev.withLogo}))}
               className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition ${
                 qrPrefs.withLogo
-                  ? 'border-sky-300/60 bg-sky-400/15 text-sky-100'
-                  : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25'
+                  ? 'border-zinc-900 bg-zinc-100 text-zinc-800'
+                  : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-400'
               }`}
             >
               Logo tengah
             </button>
 
             <fieldset className="flex flex-wrap items-center gap-1.5">
-              <legend className="float-left mr-2 text-[11px] font-medium text-slate-300">
+              <legend className="float-left mr-2 text-[11px] font-medium text-zinc-700">
                 Ukuran unduh
               </legend>
               {QR_DOWNLOAD_SIZES.map((size) => {
@@ -603,8 +603,8 @@ export function ShortenForm({
                     onClick={() => setQrPrefs((prev) => ({...prev, size}))}
                     className={`cursor-pointer rounded-full border px-2.5 py-1 font-mono text-[11px] transition ${
                       selected
-                        ? 'border-sky-300/60 bg-sky-400/15 text-sky-100'
-                        : 'border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25'
+                        ? 'border-zinc-900 bg-zinc-100 text-zinc-800'
+                        : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-400'
                     }`}
                   >
                     {size}px

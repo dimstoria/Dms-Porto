@@ -63,21 +63,21 @@ function ScenarioMockup({id, example}: {id: ScenarioId; example: string}) {
   if (id === 'umkm') {
     return (
       <div className="glass-widget w-full max-w-[260px] rounded-xl p-4">
-        <div className="flex items-center justify-between text-[11px] text-slate-300">
+        <div className="flex items-center justify-between text-[11px] text-zinc-700">
           <div className="flex items-center gap-2">
-            <span className="flex h-5 w-5 items-center justify-center rounded bg-sky-400/15 text-sky-300">
+            <span className="flex h-5 w-5 items-center justify-center rounded bg-zinc-100 text-zinc-600">
               <Store className="h-3 w-3" aria-hidden="true" />
             </span>
-            <span className="font-medium text-white">Kopi Susu Harian</span>
+            <span className="font-medium text-zinc-950">Kopi Susu Harian</span>
           </div>
-          <span className="font-mono text-[10px] text-slate-500">10:14</span>
+          <span className="font-mono text-[10px] text-zinc-500">10:14</span>
         </div>
-        <p className="mt-2.5 text-[11px] leading-relaxed text-slate-400">
+        <p className="mt-2.5 text-[11px] leading-relaxed text-zinc-500">
           Daftar menu &amp; harga terbaru bisa dibuka lewat link ini:
         </p>
-        <div className="mt-3 flex items-center justify-between rounded-lg border border-sky-400/30 bg-sky-400/10 px-3 py-2">
-          <span className="truncate font-mono text-[11px] font-medium text-sky-100">{example}</span>
-          <Check className="h-3.5 w-3.5 shrink-0 text-emerald-300" aria-hidden="true" />
+        <div className="mt-3 flex items-center justify-between rounded-lg border border-zinc-300 bg-zinc-100 px-3 py-2">
+          <span className="truncate font-mono text-[11px] font-medium text-zinc-800">{example}</span>
+          <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
         </div>
       </div>
     );
@@ -87,18 +87,18 @@ function ScenarioMockup({id, example}: {id: ScenarioId; example: string}) {
     return (
       <div className="glass-widget w-full max-w-[260px] rounded-xl p-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-sky-400/30 bg-sky-400/10 font-mono text-[11px] font-medium text-sky-200">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-zinc-300 bg-zinc-100 font-mono text-[11px] font-medium text-zinc-800">
             TK
           </div>
           <div className="min-w-0">
-            <p className="truncate text-xs font-medium text-white">Toko Keramik Studio</p>
-            <p className="truncate font-mono text-[10px] text-slate-500">@tokokeramik.id</p>
+            <p className="truncate text-xs font-medium text-zinc-950">Toko Keramik Studio</p>
+            <p className="truncate font-mono text-[10px] text-zinc-500">@tokokeramik.id</p>
           </div>
         </div>
-        <p className="mt-3 text-[11px] text-slate-400">Keramik buatan tangan · Kirim se-Indonesia</p>
-        <div className="mt-3 flex items-center justify-between rounded-lg border border-white/10 bg-[#050811]/80 px-3 py-2">
-          <span className="truncate font-mono text-[11px] text-[#93c5fd]">{example}</span>
-          <ExternalLink className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
+        <p className="mt-3 text-[11px] text-zinc-500">Keramik buatan tangan · Kirim se-Indonesia</p>
+        <div className="mt-3 flex items-center justify-between rounded-lg border border-zinc-200 bg-white px-3 py-2">
+          <span className="truncate font-mono text-[11px] text-zinc-600">{example}</span>
+          <ExternalLink className="h-3.5 w-3.5 shrink-0 text-zinc-500" aria-hidden="true" />
         </div>
       </div>
     );
@@ -108,20 +108,20 @@ function ScenarioMockup({id, example}: {id: ScenarioId; example: string}) {
     return (
       <div className="glass-widget w-full max-w-[260px] rounded-xl p-4">
         <div className="flex items-center justify-between text-[11px]">
-          <span className="inline-flex items-center gap-1.5 font-medium text-white">
-            <FileText className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 font-medium text-zinc-950">
+            <FileText className="h-3.5 w-3.5 text-zinc-600" aria-hidden="true" />
             Formulir Pendaftaran
           </span>
-          <span className="rounded-full bg-emerald-400/15 px-2 py-0.5 font-mono text-[10px] text-emerald-300">
+          <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-emerald-600">
             Aktif
           </span>
         </div>
-        <p className="mt-2.5 truncate font-mono text-[10px] text-slate-500 line-through">
+        <p className="mt-2.5 truncate font-mono text-[10px] text-zinc-500 line-through">
           docs.google.com/forms/d/e/1FAIpQLSc9x...
         </p>
-        <div className="mt-2.5 flex items-center justify-between rounded-lg border border-sky-400/30 bg-[#050811]/80 px-3 py-2">
-          <span className="truncate font-mono text-[11px] font-medium text-white">{example}</span>
-          <span className="font-mono text-[10px] text-sky-300">302</span>
+        <div className="mt-2.5 flex items-center justify-between rounded-lg border border-zinc-300 bg-white px-3 py-2">
+          <span className="truncate font-mono text-[11px] font-medium text-zinc-950">{example}</span>
+          <span className="font-mono text-[10px] text-zinc-600">302</span>
         </div>
       </div>
     );
@@ -129,15 +129,15 @@ function ScenarioMockup({id, example}: {id: ScenarioId; example: string}) {
 
   return (
     <div className="glass-widget flex w-full max-w-[260px] items-center gap-3.5 rounded-xl p-4">
-      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-white p-1.5 text-[#050811]">
+      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white p-1.5 text-[#050811]">
         <QrCode className="h-10 w-10" strokeWidth={1.75} aria-hidden="true" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+        <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
           Slide · Poster PNG
         </p>
-        <p className="mt-1 truncate font-mono text-[11px] font-medium text-white">{example}</p>
-        <p className="mt-1 text-[10px] text-sky-300">Siap pindai &amp; cetak</p>
+        <p className="mt-1 truncate font-mono text-[11px] font-medium text-zinc-950">{example}</p>
+        <p className="mt-1 text-[10px] text-zinc-600">Siap pindai &amp; cetak</p>
       </div>
     </div>
   );
@@ -188,16 +188,16 @@ export function UseCases({onSelectAlias}: UseCasesProps) {
   }, [activeFilter]);
 
   return (
-    <section id="contoh-pakai" className="scroll-mt-16 border-t border-white/[0.06] py-16 sm:py-24">
+    <section id="contoh-pakai" className="scroll-mt-16 border-t border-zinc-200 py-16 sm:py-24">
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
         <div className="mx-auto max-w-2xl text-center" data-rks-reveal>
           <EyebrowPill label="Contoh Pemakaian" className="mb-5" />
-          <h2 className="font-display text-3xl font-medium tracking-[-0.015em] text-white sm:text-5xl sm:leading-[1.12]">
+          <h2 className="font-display text-3xl font-bold tracking-[-0.015em] text-zinc-950 sm:text-5xl sm:leading-[1.12]">
             Satu link pendek.
             <br />
-            <span className="text-[#93c5fd]">Rapi di semua saluran.</span>
+            <span className="text-zinc-600">Rapi di semua saluran.</span>
           </h2>
-          <p className="mx-auto mt-4 max-w-md text-xs leading-relaxed text-slate-400 sm:text-sm">
+          <p className="mx-auto mt-4 max-w-md text-xs leading-relaxed text-zinc-500 sm:text-sm">
             Tautan pendek lebih meyakinkan untuk dibuka dan tidak memenuhi layar percakapan.
           </p>
 
@@ -209,7 +209,7 @@ export function UseCases({onSelectAlias}: UseCasesProps) {
           >
             <div
               ref={trackRef}
-              className="rks-filter-track max-w-full flex-wrap justify-center gap-2 rounded-full border border-white/[0.06] bg-white/[0.02] p-1"
+              className="rks-filter-track max-w-full flex-wrap justify-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 p-1"
             >
               <span
                 aria-hidden="true"
@@ -237,8 +237,8 @@ export function UseCases({onSelectAlias}: UseCasesProps) {
                     onClick={() => setActiveFilter(option.key)}
                     className={
                       isActive
-                        ? 'cursor-pointer rounded-full px-3.5 py-1.5 text-[11px] font-medium text-sky-200 transition-colors'
-                        : 'cursor-pointer rounded-full px-3.5 py-1.5 text-[11px] text-slate-400 transition-colors hover:text-white'
+                        ? 'cursor-pointer rounded-full px-3.5 py-1.5 text-[11px] font-medium text-zinc-800 transition-colors'
+                        : 'cursor-pointer rounded-full px-3.5 py-1.5 text-[11px] text-zinc-500 transition-colors hover:text-zinc-950'
                     }
                   >
                     {option.label}
@@ -262,13 +262,13 @@ export function UseCases({onSelectAlias}: UseCasesProps) {
 
               <div className="flex flex-col justify-between px-2 py-2 md:col-span-7 md:px-4">
                 <div>
-                  <span className="text-[10px] font-medium tracking-[0.16em] text-slate-500 uppercase">
+                  <span className="text-[10px] font-medium tracking-[0.16em] text-zinc-500 uppercase">
                     {item.category}
                   </span>
-                  <h3 className="font-display mt-2.5 text-xl font-medium leading-snug text-white sm:text-2xl">
+                  <h3 className="font-display mt-2.5 text-xl font-semibold leading-snug text-zinc-950 sm:text-2xl">
                     {item.title}
                   </h3>
-                  <p className="mt-3 text-xs leading-relaxed text-slate-400 sm:text-sm">
+                  <p className="mt-3 text-xs leading-relaxed text-zinc-500 sm:text-sm">
                     {item.description}
                   </p>
                 </div>
@@ -281,7 +281,7 @@ export function UseCases({onSelectAlias}: UseCasesProps) {
                     <span>Coba Alias Ini</span>
                     <span aria-hidden="true">→</span>
                   </button>
-                  <span className="font-mono text-xs text-slate-500">{item.example}</span>
+                  <span className="font-mono text-xs text-zinc-500">{item.example}</span>
                 </div>
               </div>
             </article>

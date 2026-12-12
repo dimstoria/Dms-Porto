@@ -38,22 +38,22 @@ export function FaqSection() {
   }
 
   return (
-    <section id="faq" className="scroll-mt-16 border-t border-white/[0.06] py-16 sm:py-24">
+    <section id="faq" className="scroll-mt-16 border-t border-zinc-200 py-16 sm:py-24">
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[0.38fr_0.62fr] lg:gap-12">
           <div data-rks-reveal>
             <EyebrowPill label="Pertanyaan Umum" className="mb-5 justify-start" />
-            <h2 className="font-display text-3xl font-medium tracking-[-0.015em] text-white sm:text-4xl">
+            <h2 className="font-display text-3xl font-bold tracking-[-0.015em] text-zinc-950 sm:text-4xl">
               Pertanyaan Umum
             </h2>
-            <p className="mt-3 text-xs leading-relaxed text-slate-400 sm:text-sm">
+            <p className="mt-3 text-xs leading-relaxed text-zinc-500 sm:text-sm">
               Jawaban jujur seputar cara kerja, aturan alias, dan penyimpanan data di Ringkas.
             </p>
           </div>
 
           <div
             data-rks-reveal
-            className="divide-y divide-white/[0.08] overflow-hidden rounded-[18px] border border-white/[0.08] bg-[#0c111e]"
+            className="divide-y divide-zinc-200 overflow-hidden rounded-[18px] border border-zinc-200 bg-white"
           >
             {FAQ_ITEMS.map((item, index) => {
               const isOpen = openIndex === index;
@@ -72,12 +72,12 @@ export function FaqSection() {
                       aria-expanded={isOpen}
                       aria-controls={panelId}
                       onClick={() => toggleItem(index)}
-                      className="flex w-full cursor-pointer items-start justify-between gap-4 py-5 text-left text-sm font-medium text-white transition-colors hover:text-[#93c5fd] sm:text-base"
+                      className="flex w-full cursor-pointer items-start justify-between gap-4 py-5 text-left text-sm font-medium text-zinc-950 transition-colors hover:text-zinc-600 sm:text-base"
                     >
                       <span>{item.question}</span>
                       <Plus
                         aria-hidden="true"
-                        className="rks-faq-icon mt-0.5 h-4 w-4 shrink-0 text-[#93c5fd]"
+                        className="rks-faq-icon mt-0.5 h-4 w-4 shrink-0 text-zinc-600"
                       />
                     </button>
                   </h3>
@@ -89,7 +89,7 @@ export function FaqSection() {
                     className={`rks-collapse ${isOpen ? 'is-open' : ''}`}
                   >
                     <div className="rks-collapse-inner">
-                      <div className="pb-5 pr-8 text-xs leading-relaxed text-slate-400 sm:text-sm">
+                      <div className="pb-5 pr-8 text-xs leading-relaxed text-zinc-500 sm:text-sm">
                         {item.answer}
                       </div>
                     </div>

@@ -24,16 +24,16 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <section id="cara-kerja" className="scroll-mt-16 border-t border-white/[0.06] py-16 sm:py-24">
+    <section id="cara-kerja" className="scroll-mt-16 border-t border-zinc-200 py-16 sm:py-24">
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
         <div className="mx-auto max-w-2xl text-center" data-rks-reveal>
           <EyebrowPill label="Cara Kerja" className="mb-5" />
-          <h2 className="font-display text-3xl font-medium tracking-[-0.015em] text-white sm:text-5xl sm:leading-[1.12]">
+          <h2 className="font-display text-3xl font-bold tracking-[-0.015em] text-zinc-950 sm:text-5xl sm:leading-[1.12]">
             Tiga langkah cepat.
             <br />
-            <span className="text-[#93c5fd]">Siap tempel atau cetak.</span>
+            <span className="text-zinc-600">Siap tempel atau cetak.</span>
           </h2>
-          <p className="mx-auto mt-4 max-w-md text-xs leading-relaxed text-slate-400 sm:text-sm">
+          <p className="mx-auto mt-4 max-w-md text-xs leading-relaxed text-zinc-500 sm:text-sm">
             Dari tautan panjang sampai link pendek dan kode QR dalam hitungan detik.
           </p>
         </div>
@@ -46,11 +46,11 @@ export function HowItWorks() {
               style={{'--reveal-delay': `${index * 70}ms`} as CSSProperties}
               className="feature-card rks-hover-card p-6"
             >
-              <span className="inline-flex rounded-full border border-sky-400/30 bg-sky-400/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-sky-200">
+              <span className="inline-flex rounded-full border border-zinc-300 bg-zinc-100 px-2.5 py-0.5 font-mono text-[11px] font-medium text-zinc-800">
                 {step.number}
               </span>
-              <h3 className="font-display mt-4 text-lg font-medium leading-snug text-white">{step.title}</h3>
-              <p className="mt-2.5 text-xs leading-relaxed text-slate-400 sm:text-sm">
+              <h3 className="font-display mt-4 text-lg font-semibold leading-snug text-zinc-950">{step.title}</h3>
+              <p className="mt-2.5 text-xs leading-relaxed text-zinc-500 sm:text-sm">
                 {step.description}
               </p>
             </li>
