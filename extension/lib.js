@@ -155,6 +155,56 @@
     return parseApiResponse(status, data);
   }
 
+  /* Kunci storage untuk sakelar salin otomatis pada popup. */
+  var SETTINGS_KEY = 'ringkasExtSettings:v1';
+  var DEFAULT_SETTINGS = { autoCopy: true };
+
+  /* Parsing settings dari storage: nilai korup/hilang kembali ke default (aktif).
+     Hanya boolean sejati yang dihormati; tipe lain dianggap belum disetel. */
+  function parseSettings(raw) {
+    if (raw && typeof raw === 'object' && !Array.isArray(raw) && typeof raw.autoCopy === 'boolean') {
+      return { autoCopy: raw.autoCopy };
+    }
+    return { autoCopy: DEFAULT_SETTINGS.autoCopy };
+  }
+
+  function normalizeSettings(raw) {
+    return parseSettings(raw);
+  }
+
+  /* Normalisasi URL untuk pencocokan cache riwayat: parser URL menyamakan
+     huruf besar host dan port bawaan (80/443). Protokol, pathname, dan query
+     tetap dibedakan; fragmen (#...) diabaikan karena tidak mengubah tujuan
+     yang diringkas dari sisi server. Mengembalikan null bila bukan http/https. */
+  function normalizeUrlForCache(value) {
+    try {
+      var parsed = new URL(String(value == null ? '' : value).trim());
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+      return parsed.origin + parsed.pathname + parsed.search;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function urlsMatchForCache(a, b) {
+    var na = normalizeUrlForCache(a);
+    var nb = normalizeUrlForCache(b);
+    return na !== null && nb !== null && na === nb;
+  }
+
+  /* Cari item riwayat dengan originalUrl yang sama setelah dinormalisasi.
+     Item tanpa originalUrl yang sah dilewati; riwayat kosong selalu null. */
+  function findHistoryByUrl(history, url) {
+    if (!Array.isArray(history)) return null;
+    var target = normalizeUrlForCache(url);
+    if (target === null) return null;
+    for (var i = 0; i < history.length; i++) {
+      var item = history[i];
+      if (item && normalizeUrlForCache(item.originalUrl) === target) return item;
+    }
+    return null;
+  }
+
   var api = {
     PUBLIC_DOMAIN: PUBLIC_DOMAIN,
     API_ENDPOINT: API_ENDPOINT,
@@ -178,6 +228,13 @@
     buildShortenRequest: buildShortenRequest,
     parseApiResponse: parseApiResponse,
     shortenWithFetch: shortenWithFetch,
+    SETTINGS_KEY: SETTINGS_KEY,
+    DEFAULT_SETTINGS: DEFAULT_SETTINGS,
+    parseSettings: parseSettings,
+    normalizeSettings: normalizeSettings,
+    normalizeUrlForCache: normalizeUrlForCache,
+    urlsMatchForCache: urlsMatchForCache,
+    findHistoryByUrl: findHistoryByUrl,
   };
 
   global.RingkasLib = api;

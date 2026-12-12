@@ -32,6 +32,12 @@
           <p class="note">3-32 karakter: huruf, angka, tanda hubung, atau garis bawah.</p>
         </div>
 
+        <label class="toggle">
+          <input id="autoCopyToggle" type="checkbox" checked />
+          <span>Salin otomatis setelah diringkas</span>
+        </label>
+        <p class="note">Aktif: klik ikon sekali, tautan langsung diringkas dan hasilnya langsung tersalin (tanpa https://).</p>
+
         <button id="shortenButton" type="submit">Ringkas</button>
         <p id="message" class="message" role="alert" hidden></p>
       </form>
@@ -39,6 +45,7 @@
       <section id="resultPanel" class="result" hidden aria-live="polite">
         <p class="result-label">Tautan pendekmu</p>
         <p id="resultText" class="result-text"></p>
+        <p id="resultNote" class="note" hidden>Dari riwayat di perangkat ini, tidak ada permintaan baru ke server.</p>
         <div class="result-actions">
           <button id="copyDisplayButton" type="button">Salin</button>
           <button id="copyFullButton" type="button" class="secondary" title="Salin lengkap dengan https://">Lengkap</button>

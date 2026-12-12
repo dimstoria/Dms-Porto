@@ -6,6 +6,7 @@
   var lib = globalThis.RingkasLib;
   var HISTORY_KEY = 'historyItems';
   var PENDING_KEY = 'pendingUrl';
+  var SETTINGS_KEY = lib.SETTINGS_KEY;
   var HISTORY_MAX = 8;
 
   var form = document.getElementById('shortenForm');
@@ -16,8 +17,10 @@
   var aliasInput = document.getElementById('aliasInput');
   var shortenButton = document.getElementById('shortenButton');
   var message = document.getElementById('message');
+  var autoCopyToggle = document.getElementById('autoCopyToggle');
   var resultPanel = document.getElementById('resultPanel');
   var resultText = document.getElementById('resultText');
+  var resultNote = document.getElementById('resultNote');
   var copyDisplayButton = document.getElementById('copyDisplayButton');
   var copyFullButton = document.getElementById('copyFullButton');
   var openButton = document.getElementById('openButton');
@@ -27,6 +30,8 @@
 
   var currentResult = null;
   var toastTimer = null;
+  var settings = { autoCopy: true };
+  var inFlight = false;
 
   function showMessage(text) {
     if (!text) {
@@ -96,11 +101,13 @@
     area.style.opacity = '0';
     document.body.appendChild(area);
     area.select();
+    var copied = false;
     try {
-      document.execCommand('copy');
+      copied = document.execCommand('copy');
     } finally {
       area.remove();
     }
+    if (!copied) throw new Error('penyalinan ditolak browser');
     return text;
   }
 
@@ -236,10 +243,18 @@
     });
   }
 
-  function showResult(result) {
+  function showResult(result, fromHistory) {
     currentResult = result;
     resultText.textContent = result.display;
+    resultNote.hidden = !fromHistory;
     resultPanel.hidden = false;
+  }
+
+  function clearResult() {
+    currentResult = null;
+    resultPanel.hidden = true;
+    resultText.textContent = '';
+    resultNote.hidden = true;
   }
 
   async function initFromTabOrPending() {
@@ -272,6 +287,27 @@
     if (useAlias.checked) aliasInput.focus();
   });
 
+  autoCopyToggle.addEventListener('change', async function () {
+    settings = { autoCopy: autoCopyToggle.checked };
+    var toSave = {};
+    toSave[SETTINGS_KEY] = settings;
+    await storageSet(toSave);
+    showTransient(settings.autoCopy ? 'Salin otomatis aktif.' : 'Salin otomatis nonaktif.');
+  });
+
+  /* Ketikan pengguna (event 'input' hanya dari edit manual, bukan set
+     programatis saat load) menyingkirkan hasil lama agar tidak tertukar. */
+  urlInput.addEventListener('input', function () {
+    if (currentResult) clearResult();
+    if (!inFlight) showMessage('');
+  });
+
+  async function loadSettings() {
+    var stored = await storageGet(SETTINGS_KEY);
+    settings = lib.parseSettings(stored[SETTINGS_KEY]);
+    autoCopyToggle.checked = settings.autoCopy;
+  }
+
   copyDisplayButton.addEventListener('click', function () {
     if (currentResult) handleCopy(currentResult.display, '');
   });
@@ -288,38 +324,94 @@
     showTransient('Riwayat dibersihkan.');
   });
 
-  form.addEventListener('submit', async function (event) {
-    event.preventDefault();
+  function setBusy(busy) {
+    shortenButton.disabled = busy;
+    shortenButton.textContent = busy ? 'Meringkas...' : 'Ringkas';
+  }
+
+  async function maybeAutoCopy(result) {
+    if (!settings.autoCopy) return;
+    try {
+      await copyText(result.display);
+      showTransient('Tersalin: ' + result.display);
+    } catch (e) {
+      // Jangan mengaku tersalin: hasil tetap tampil dengan tombol Salin manual.
+      showMessage('Tautan berhasil diringkas, tapi salin otomatis ditolak browser. Pakai tombol Salin ya.');
+    }
+  }
+
+  /* Satu jalur untuk auto-flow saat popup dibuka dan klik Ringkas manual.
+     Guard inFlight mencegah request ganda bila Ringkas diklik berulang.
+     Cache riwayat hanya dipakai tanpa alias pilihan pengguna. */
+  async function performShorten(options) {
+    var alias = (options && options.alias) || '';
+    if (inFlight) return null;
     showMessage('');
 
-    var alias = useAlias.checked ? aliasInput.value : '';
     var validationError = lib.validateShortenInput(urlInput.value, alias);
     if (validationError) {
       showMessage(validationError);
-      return;
+      return null;
     }
 
-    shortenButton.disabled = true;
-    shortenButton.textContent = 'Meringkas...';
+    inFlight = true;
+    setBusy(true);
+    if (options && options.fromAuto) showMessage('Meringkas...');
     try {
+      if (!alias) {
+        var history = await loadHistory();
+        var cached = lib.findHistoryByUrl(history, urlInput.value);
+        if (cached) {
+          var cachedResult = {
+            ok: true,
+            code: cached.code,
+            originalUrl: cached.originalUrl || '',
+            shortUrl: lib.formatFull(cached.shortUrl),
+            display: lib.formatDisplay(cached.shortUrl),
+            full: lib.formatFull(cached.shortUrl),
+          };
+          showResult(cachedResult, true);
+          showMessage('');
+          await maybeAutoCopy(cachedResult);
+          return cachedResult;
+        }
+      }
+
       var result = await lib.shortenWithFetch(fetch, urlInput.value, alias);
       if (!result.ok) {
         showMessage(result.error);
-        return;
+        return null;
       }
-      showResult(result);
+      showResult(result, false);
+      showMessage('');
       await addToHistory(result);
       await renderHistory();
+      await maybeAutoCopy(result);
+      return result;
     } finally {
-      shortenButton.disabled = false;
-      shortenButton.textContent = 'Ringkas';
+      inFlight = false;
+      setBusy(false);
     }
+  }
+
+  form.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    if (inFlight) return;
+    var alias = useAlias.checked ? aliasInput.value : '';
+    await performShorten({ alias: alias, fromAuto: false });
   });
 
   (async function init() {
+    await loadSettings();
     await initFromTabOrPending();
     await renderHistory();
     urlInput.focus();
-    if (urlInput.value) urlInput.select();
+    if (settings.autoCopy && lib.isShortenableUrl(urlInput.value)) {
+      // Alur 1 klik: URL terisi (pending menu konteks atau tab aktif),
+      // langsung ringkas (atau pakai cache riwayat), lalu salin otomatis.
+      await performShorten({ alias: '', fromAuto: true });
+    } else if (urlInput.value) {
+      urlInput.select();
+    }
   })();
 })();

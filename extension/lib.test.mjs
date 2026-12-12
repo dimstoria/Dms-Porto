@@ -147,3 +147,43 @@ test('shortenWithFetch meneruskan error server dan menangani gagal jaringan', as
   assert.equal(offline.ok, false);
   assert.match(offline.error, /Tidak dapat terhubung/);
 });
+
+test('parseSettings: default aktif, nilai boolean dihormati, korup kembali ke default', () => {
+  assert.deepEqual(lib.parseSettings(undefined), { autoCopy: true });
+  assert.deepEqual(lib.parseSettings(null), { autoCopy: true });
+  assert.deepEqual(lib.parseSettings({}), { autoCopy: true });
+  assert.deepEqual(lib.parseSettings('korup'), { autoCopy: true });
+  assert.deepEqual(lib.parseSettings([]), { autoCopy: true });
+  assert.deepEqual(lib.parseSettings({ autoCopy: false }), { autoCopy: false });
+  assert.deepEqual(lib.parseSettings({ autoCopy: true }), { autoCopy: true });
+  assert.deepEqual(lib.parseSettings({ autoCopy: 'false' }), { autoCopy: true });
+  assert.equal(lib.SETTINGS_KEY, 'ringkasExtSettings:v1');
+  assert.deepEqual(lib.DEFAULT_SETTINGS, { autoCopy: true });
+});
+
+test('normalizeUrlForCache menyamakan host dan port bawaan, membedakan path/query/protokol', () => {
+  assert.equal(lib.normalizeUrlForCache('  HTTPS://Example.COM:443/A?b=1#frag '), 'https://example.com/A?b=1');
+  assert.equal(lib.normalizeUrlForCache('http://example.com:80/a'), 'http://example.com/a');
+  assert.equal(lib.normalizeUrlForCache('https://example.com'), 'https://example.com/');
+  assert.equal(lib.normalizeUrlForCache('chrome://extensions'), null);
+  assert.equal(lib.normalizeUrlForCache(''), null);
+  assert.equal(lib.normalizeUrlForCache('example.com/tanpa-scheme'), null);
+  assert.equal(lib.urlsMatchForCache('https://EXAMPLE.com/a#satu', 'https://example.com/a#dua'), true);
+  assert.equal(lib.urlsMatchForCache('http://example.com/a', 'https://example.com/a'), false);
+  assert.equal(lib.urlsMatchForCache('https://example.com/a?x=1', 'https://example.com/a?x=2'), false);
+  assert.equal(lib.urlsMatchForCache('https://example.com/a', 'https://example.com/b'), false);
+});
+
+test('findHistoryByUrl memakai URL ternormalisasi dan tidak memakai yang sudah dihapus', () => {
+  const history = [
+    { code: 'lama111', shortUrl: 'https://rks.biz.id/lama111', originalUrl: 'https://example.com/artikel?ref=wa' },
+    { code: 'baru222', shortUrl: 'https://rks.biz.id/baru222', originalUrl: 'https://example.com/lain' },
+    { code: 'tanpaurl', shortUrl: 'https://rks.biz.id/tanpaurl' },
+  ];
+  assert.equal(lib.findHistoryByUrl(history, 'https://EXAMPLE.com:443/artikel?ref=wa').code, 'lama111');
+  assert.equal(lib.findHistoryByUrl(history, 'https://example.com/artikel?ref=email'), null);
+  assert.equal(lib.findHistoryByUrl(history, 'chrome://settings'), null);
+  assert.equal(lib.findHistoryByUrl([], 'https://example.com/lain'), null);
+  assert.equal(lib.findHistoryByUrl(null, 'https://example.com/lain'), null);
+  assert.equal(lib.findHistoryByUrl('bukan array', 'https://example.com/lain'), null);
+});
